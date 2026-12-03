@@ -12,10 +12,10 @@ const delReqs = [{ name: 'Võ Hoài Nam', unit: 'B-11.04', at: '01/12', note: '�
 
 /* ---------- Vai trò ---------- */
 const ROLES = {
-  admin: { user: 'Phạm Thu Hà', label: 'Quản trị · BQL Sunrise', views: '*', home: 'overview' },
-  front: { user: 'Lê Văn Tùng', label: 'Lễ tân · BQL Sunrise', views: ['overview', 'units', 'residents', 'vehicles', 'requests', 'leases', 'visitors'], home: 'units' },
-  acct: { user: 'Ngô Thị Lan', label: 'Kế toán · BQL Sunrise', views: ['overview', 'units', 'residents', 'invoices', 'reconcile', 'fees'], home: 'invoices' },
-  board: { user: 'Đặng Quốc Hải', label: 'Ban quản trị (đại diện cư dân)', views: ['overview', 'invoices', 'fees'], home: 'overview', readOnly: true },
+  admin: { user: 'Phạm Thu Hà', label: 'Quản trị · BQL Căn hộ Mẫu', views: '*', home: 'overview' },
+  front: { user: 'Lê Văn Tùng', label: 'Lễ tân · BQL Căn hộ Mẫu', views: ['overview', 'units', 'residents', 'vehicles', 'requests', 'leases', 'visitors', 'tickets', 'news'], home: 'units' },
+  acct: { user: 'Ngô Thị Lan', label: 'Kế toán · BQL Căn hộ Mẫu', views: ['overview', 'units', 'residents', 'invoices', 'reconcile', 'fees'], home: 'invoices' },
+  board: { user: 'Đặng Quốc Hải', label: 'Ban quản trị (đại diện cư dân)', views: ['overview', 'invoices', 'fees', 'tickets', 'news'], home: 'overview', readOnly: true },
 };
 let role = 'admin';
 window.canSee = (v) => ROLES[role].views === '*' || ROLES[role].views.includes(v);
@@ -51,7 +51,7 @@ window.openScan = (cb) => {
   const d = $('#dlgScan');
   d.innerHTML = `<form method="dialog"><div class="hd"><h2>Quét CCCD</h2><p>Đưa mã QR ở góc trên bên phải mặt trước CCCD vào khung hình.</p></div>
     <div class="bd"><video class="cam" id="cam" playsinline muted></video><canvas id="camC" hidden></canvas>
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><label class="btn">Chọn ảnh CCCD…<input type="file" accept="image/*" id="scanFile" hidden></label><button type="button" class="btn" id="scanDemo">Dùng CCCD mẫu (demo)</button></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><label class="btn">Chọn ảnh CCCD…<input type="file" accept="image/*" id="scanFile" hidden></label><button type="button" class="btn demo-ctl" id="scanDemo">Thử với CCCD mẫu</button></div>
     <p class="muted" id="scanMsg" style="margin:0;font-size:13px">Đang mở camera…</p></div>
     <div class="ft"><button class="btn" value="cancel">Đóng</button></div></form>`;
   d.showModal();
@@ -92,8 +92,8 @@ window.onUnitOpen = (code) => {
   h += `<div class="sec"><h3>Giấy tờ căn hộ (${docs.length}) <label class="btn sm rw">+ Tải lên<input type="file" hidden id="docUp" multiple></label></h3>${docs.map((d) => `<div class="doc"><div class="ic">${d.name.split('.').pop().toUpperCase()}</div><div style="flex:1">${esc(d.name)}<br><small class="muted">${d.kind} · ${d.size} · ${fmtDate(d.at)}</small></div></div>`).join('') || '<p class="muted" style="font-size:13px">Chưa có. Nên lưu biên bản bàn giao, hợp đồng thuê, giấy đăng ký xe.</p>'}</div>`;
   if (inv) h += `<div class="sec"><h3>Phí tháng ${inv.period}</h3><div class="line-item"><span class="num"><b>${money(inv.total)}</b> · hạn ${fmtDate(inv.due)}</span><span>${invChip(inv)}</span></div><button class="btn sm" data-inv="${inv.no}" style="margin-top:8px">Xem hóa đơn & mã QR</button></div>`;
   box.innerHTML = h;
-  box.querySelectorAll('[data-full]').forEach((b) => b.onclick = () => {
-    const why = prompt('Lý do xem số CCCD đầy đủ (bắt buộc, được ghi nhật ký):', 'Khai báo tạm trú'); if (!why) return;
+  box.querySelectorAll('[data-full]').forEach((b) => b.onclick = async () => {
+    const why = await ask({ title: 'Xem số CCCD đầy đủ', body: 'Lần xem này được ghi vào nhật ký truy cập dữ liệu (ai, lúc nào, lý do).', ok: 'Xem', input: { label: 'Lý do (bắt buộc)', choices: ['Khai báo tạm trú', 'Làm thẻ ra vào', 'Đối chiếu hợp đồng thuê', 'Yêu cầu của cơ quan chức năng'], value: 'Khai báo tạm trú' } }); if (!why) return;
     const p = NC.byId(+b.dataset.full); box.querySelector(`[data-cc="${p.id}"]`).textContent = p.cccd; b.remove();
     accessLog.unshift({ at: 'vừa xong', who: ROLES[role].user + ' (Quản trị)', what: `Xem CCCD đầy đủ của ${p.name} (${code})`, why });
     toast('Đã ghi nhật ký truy cập dữ liệu');
@@ -105,16 +105,16 @@ window.onUnitOpen = (code) => {
 };
 
 /* ---------- Hợp đồng thuê ---------- */
-function renewLease(code) {
+async function renewLease(code) {
   const l = NC.leases.find((x) => x.unit === code);
-  const m = prompt(`Gia hạn hợp đồng ${code} thêm bao nhiêu tháng?`, '12'); if (!m) return;
-  const d = new Date(Math.max(new Date(l.end), NC.today)); d.setMonth(d.getMonth() + +m); l.end = d.toISOString().slice(0, 10);
+  const m = await ask({ title: `Gia hạn hợp đồng ${code}`, body: `Đang hết hạn ngày <b>${fmtDate(l.end)}</b>. Hệ thống sẽ báo chủ nhà và người thuê qua Zalo.`, ok: 'Gia hạn', input: { label: 'Gia hạn thêm', choices: ['6 tháng', '12 tháng', '24 tháng'], value: '12 tháng' } }); if (!m) return;
+  const d = new Date(Math.max(new Date(l.end), NC.today)); d.setMonth(d.getMonth() + parseInt(m)); l.end = d.toISOString().slice(0, 10);
   logAudit(`Gia hạn hợp đồng thuê ${code} đến ${fmtDate(l.end)}`); toast(`Đã gia hạn đến ${fmtDate(l.end)}`); refreshBadges(); rerender(code);
 }
-function endLease(code) {
+async function endLease(code) {
   const u = NC.unit(code), l = NC.leases.find((x) => x.unit === code);
   const cards = NC.cards.filter((c) => c.unit === code && c.state !== 'Khóa');
-  if (!confirm(`Kết thúc thuê căn ${code}?\n\n• Ghi nhận ${u.members.length} người chuyển ra\n• Khóa ${cards.length} thẻ ra vào\n• Ngừng tính phí gửi ${NC.vehicles.filter((v) => v.unit === code).length} xe`)) return;
+  if (!await ask({ title: `Kết thúc thuê căn ${code}?`, danger: true, ok: 'Kết thúc thuê', body: `Một lần bấm, hệ thống làm luôn:<ul><li>Ghi nhận ${u.members.length} người chuyển ra (giữ lịch sử)</li><li>Khóa ${cards.length} thẻ ra vào</li><li>Ngừng tính phí gửi ${NC.vehicles.filter((v) => v.unit === code).length} xe</li></ul>` })) return;
   u.members.forEach((id) => { const p = NC.byId(id); (NC.history[code] = NC.history[code] || []).push({ name: p.name, role: p.role, from: p.since, to: NC.today.toISOString().slice(0, 10) }); });
   u.members = []; u.status = 'empty'; cards.forEach((c) => (c.state = 'Khóa'));
   NC.vehicles.splice(0, NC.vehicles.length, ...NC.vehicles.filter((v) => v.unit !== code));

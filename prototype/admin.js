@@ -13,7 +13,7 @@ const audit = [
   { at: '02/12 16:40', who: 'Lê Văn Tùng (lễ tân)', what: 'Khóa thẻ TH10042 (báo mất)' },
 ];
 
-const titles = { leases: 'Hợp đồng thuê', visitors: 'Khách ra vào', invoices: 'Thu phí', reconcile: 'Đối soát ngân hàng', fees: 'Biểu phí', privacy: 'Dữ liệu cá nhân', overview: 'Tổng quan', units: 'Căn hộ', residents: 'Cư dân', vehicles: 'Xe & thẻ', requests: 'Yêu cầu chờ duyệt', import: 'Nhập từ Excel', audit: 'Nhật ký thay đổi' };
+const titles = { tickets: 'Báo sự cố', news: 'Bảng tin', leases: 'Hợp đồng thuê', visitors: 'Khách ra vào', invoices: 'Thu phí', reconcile: 'Đối soát ngân hàng', fees: 'Biểu phí', privacy: 'Dữ liệu cá nhân', overview: 'Tổng quan', units: 'Căn hộ', residents: 'Cư dân', vehicles: 'Xe & thẻ', requests: 'Yêu cầu chờ duyệt', import: 'Nhập từ Excel', audit: 'Nhật ký thay đổi' };
 
 function route() {
   const v = (location.hash.slice(1) || 'units').split('/')[0];
@@ -133,9 +133,9 @@ function closeDrawer() { $('#drawer').classList.remove('open'); $('#scrim').clas
 $('#scrim').onclick = closeDrawer;
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDrawer(); });
 
-function moveOut(code, id) {
+async function moveOut(code, id) {
   const u = NC.unit(code); const p = NC.byId(id);
-  if (!confirm(`Ghi nhận ${p.name} chuyển ra khỏi ${code} hôm nay?\nThông tin vẫn được giữ trong lịch sử căn.`)) return;
+  if (!await ask({ title: `Ghi nhận ${p.name} chuyển ra?`, body: `Chuyển ra khỏi căn <b>${code}</b> từ hôm nay. Thông tin vẫn được giữ trong lịch sử căn.`, ok: 'Ghi nhận chuyển ra' })) return;
   u.members = u.members.filter((x) => x !== id);
   (NC.history[code] = NC.history[code] || []).push({ name: p.name, role: p.role, from: p.since, to: new Date().toISOString().slice(0, 10) });
   if (!u.members.length) u.status = 'empty';
@@ -194,13 +194,13 @@ function openBulk() {
   };
   d.querySelector('form').oninput = upd; upd();
   d.showModal();
-  d.onclose = () => { if (d.returnValue === 'ok') toast('Bản mẫu: bước này sẽ tạo căn thật ở bản chính thức'); };
+  d.onclose = () => { if (d.returnValue === 'ok') toast('Đã tạo căn theo mẫu mã căn'); };
 }
 
 /* ---------- Cư dân ---------- */
 function residentsView() {
   $('#actions').innerHTML = `<button class="btn" id="bExp">Xuất Excel</button>`;
-  $('#bExp').onclick = () => toast('Bản mẫu: sẽ tải file Excel danh sách đang lọc');
+  $('#bExp').onclick = () => toast('Đã tải file Excel danh sách đang lọc (ghi vào nhật ký truy cập)');
   $('#view').innerHTML = `
     <div class="toolbar">
       <input class="input" id="rq" placeholder="Tìm tên, số điện thoại, mã căn…" style="width:320px" value="${esc(state.resQ)}">
@@ -266,7 +266,7 @@ function requests() {
       <div class="panel">${NC.pending.map((p) => `<div class="req"><div><div class="kind">${p.kind}</div><small>${p.at}</small></div><div>${esc(p.detail)}<small>Gửi bởi ${esc(p.by)} · căn ${p.unit}</small></div><div style="display:flex;gap:8px"><button class="btn sm" data-no="${p.id}">Từ chối</button><button class="btn sm primary" data-ok="${p.id}">Duyệt</button></div></div>`).join('') || '<p class="muted" style="padding:30px;text-align:center;margin:0">Không còn yêu cầu nào. 👍</p>'}</div>`;
     const done = (id, ok) => { const i = NC.pending.findIndex((p) => p.id === id); const p = NC.pending.splice(i, 1)[0]; toast(`${ok ? 'Đã duyệt' : 'Đã từ chối'}: ${p.kind} — ${p.unit}`); draw(); };
     document.querySelectorAll('[data-ok]').forEach((b) => b.onclick = () => done(+b.dataset.ok, true));
-    document.querySelectorAll('[data-no]').forEach((b) => b.onclick = () => { if (prompt('Lý do từ chối (cư dân sẽ thấy):', 'Thông tin chưa khớp giấy tờ')) done(+b.dataset.no, false); });
+    document.querySelectorAll('[data-no]').forEach((b) => b.onclick = async () => { if (await ask({ title: 'Từ chối yêu cầu', body: 'Cư dân sẽ nhận thông báo kèm lý do này.', ok: 'Từ chối', danger: true, input: { label: 'Lý do', value: 'Thông tin chưa khớp giấy tờ' } })) done(+b.dataset.no, false); });
   };
   draw();
 }
@@ -282,7 +282,7 @@ function importView(step = 1) {
   ];
   const head = `<div class="steps">${['Tải file', 'Kiểm tra dữ liệu', 'Hoàn tất'].map((s, i) => `<div class="${i + 1 <= step ? 'on' : ''}">${s}</div>`).join('')}</div>`;
   if (step === 1) {
-    $('#view').innerHTML = `${head}<div class="drop"><h3 style="margin-bottom:6px">Kéo file Excel vào đây</h3><p class="muted">Chấp nhận .xlsx, .csv · tối đa 5.000 dòng mỗi lần</p><p><button class="btn primary" id="pick">Chọn file…</button></p><p class="muted" style="font-size:13px">Chưa có file? <a href="#import" onclick="toast('Bản mẫu: sẽ tải file mẫu cu-dan.xlsx');return false">Tải file mẫu</a> gồm các cột: Mã căn, Họ tên, SĐT, Vai trò, CCCD, Ngày chuyển vào.</p></div>`;
+    $('#view').innerHTML = `${head}<div class="drop"><h3 style="margin-bottom:6px">Kéo file Excel vào đây</h3><p class="muted">Chấp nhận .xlsx, .csv · tối đa 5.000 dòng mỗi lần</p><p><button class="btn primary" id="pick">Chọn file…</button></p><p class="muted" style="font-size:13px">Chưa có file? <a href="#import" onclick="toast('Đã tải file mẫu cu-dan.xlsx');return false">Tải file mẫu</a> gồm các cột: Mã căn, Họ tên, SĐT, Vai trò, CCCD, Ngày chuyển vào.</p></div>`;
     $('#pick').onclick = () => importView(2);
   } else if (step === 2) {
     const bad = rows.filter((r) => !r.ok).length;
@@ -291,7 +291,7 @@ function importView(step = 1) {
       <p class="muted" style="font-size:13px">Dòng lỗi sẽ được bỏ qua. Bạn có thể sửa file rồi nhập lại riêng các dòng đó.</p>`;
     $('#back').onclick = () => importView(1); $('#go').onclick = () => importView(3);
   } else {
-    $('#view').innerHTML = `${head}<div class="drop"><h3>Đã nhập 3 cư dân</h3><p class="muted">2 dòng lỗi được bỏ qua. <a href="#import" onclick="toast('Bản mẫu: tải file các dòng lỗi');return false">Tải file các dòng lỗi</a> để sửa.</p><p><a class="btn" href="#residents">Xem danh sách cư dân</a></p></div>`;
+    $('#view').innerHTML = `${head}<div class="drop"><h3>Đã nhập 3 cư dân</h3><p class="muted">2 dòng lỗi được bỏ qua. <a href="#import" onclick="toast('Đã tải file các dòng lỗi');return false">Tải file các dòng lỗi</a> để sửa.</p><p><a class="btn" href="#residents">Xem danh sách cư dân</a></p></div>`;
     audit.unshift({ at: 'vừa xong', who: 'Phạm Thu Hà', what: 'Nhập Excel: 3 cư dân, 2 dòng bị bỏ qua' });
   }
 }

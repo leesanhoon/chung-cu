@@ -65,3 +65,9 @@ table.grid tr.click:hover td { background: #f8f7f3; }
 .toast.show { opacity: 1; transform: translateX(-50%); }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* Nút chỉ dùng khi trình diễn (không có ở bản thật) */
+.demo-ctl { border-style: dashed !important; border-color: #b9a57a !important; background: #fbf7ee !important; color: #7a6230 !important; }
+.demo-ctl::before { content: 'DEMO'; font-size: 10px; font-weight: 700; letter-spacing: .06em; background: #e9dcbc; color: #6b5526; border-radius: 4px; padding: 1px 5px; }
+.demo-tag { font-size: 10px; font-weight: 700; letter-spacing: .06em; background: #e9dcbc; color: #6b5526; border-radius: 4px; padding: 1px 5px; margin-left: 4px; }
+table.grid td.num { white-space: nowrap; }

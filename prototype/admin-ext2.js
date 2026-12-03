@@ -20,7 +20,7 @@ function openInvoice(no) {
     d.onclose = () => {
       if (d.returnValue === 'cash') { markPaid(i, 'Tiền mặt'); logAudit(`Thu tiền mặt ${money(i.total)} căn ${i.unit} (${i.no})`); toast('Đã ghi nhận thu tiền mặt'); route(); }
       if (d.returnValue === 'zalo') { toast(`Đã gửi hóa đơn kèm mã QR qua Zalo cho chủ hộ ${i.unit}`); }
-      if (d.returnValue === 'print') toast('Bản mẫu: xuất PDF hóa đơn có mã QR');
+      if (d.returnValue === 'print') toast('Đã tạo file PDF hóa đơn kèm mã QR');
     };
   });
 }
@@ -47,7 +47,7 @@ EXT_VIEWS.invoices = function () {
     $('#bIssue').onclick = () => openDlg(`<form method="dialog"><div class="hd"><h2>Phát hành hóa đơn tháng 12/2026</h2><p>Hệ thống tự tính từ diện tích căn, xe đang gửi và chỉ số nước.</p></div><div class="bd">
       <div class="kv"><span>Số căn</span><b>${NC.invoices.length} căn có người ở</b><span>Phí quản lý</span><b>${NC.fees.mgmtPerM2.toLocaleString('vi-VN')} đ/m²</b><span>Gửi xe</span><b>Ô tô ${money(NC.fees.car)} · xe máy ${money(NC.fees.moto)}</b><span>Nước</span><b>Theo chỉ số tháng (nhập Excel hoặc đồng hồ thông minh)</b><span>Hạn đóng</span><b>10/01/2027</b></div>
       <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" checked> Gửi hóa đơn kèm mã QR qua Zalo cho chủ hộ</label></div>
-      <div class="ft"><button class="btn" value="cancel">Hủy</button><button class="btn primary" value="ok">Phát hành</button></div></form>`, (d) => { d.onclose = () => { if (d.returnValue === 'ok') { logAudit(`Phát hành ${NC.invoices.length} hóa đơn tháng 12/2026`); toast(`Bản mẫu: đã phát hành ${NC.invoices.length} hóa đơn và gửi Zalo`); } }; });
+      <div class="ft"><button class="btn" value="cancel">Hủy</button><button class="btn primary" value="ok">Phát hành</button></div></form>`, (d) => { d.onclose = () => { if (d.returnValue === 'ok') { logAudit(`Phát hành ${NC.invoices.length} hóa đơn tháng 12/2026`); toast(`Đã phát hành ${NC.invoices.length} hóa đơn và gửi Zalo cho chủ hộ`); } }; });
     $('#bRemindAll').onclick = () => { const n = NC.invoices.filter((i) => i.status !== 'paid').length; logAudit(`Gửi nhắc phí qua Zalo cho ${n} căn`); toast(`Đã gửi nhắc qua Zalo cho ${n} căn chưa đóng`); };
   }
 };
@@ -57,16 +57,16 @@ EXT_VIEWS.reconcile = function () {
     refreshBadges();
     const auto = NC.invoices.filter((i) => i.via && i.via.includes('tự khớp')).sort((a, b) => b.paidAt.localeCompare(a.paidAt)).slice(0, 8);
     const open = NC.invoices.filter((i) => i.status !== 'paid');
-    $('#view').innerHTML = `<div class="alert green"><span class="grow"><b>Cách hoạt động:</b> tài khoản ngân hàng của BQL được nối với dịch vụ báo biến động số dư (SePay/Casso). Có tiền vào, hệ thống đọc nội dung chuyển khoản (ví dụ <b class="num">NC A1205 T11</b>) và số tiền, khớp đúng hóa đơn là tự đánh dấu đã thu và báo cho cư dân. Giao dịch ghi sai nội dung sẽ nằm ở danh sách dưới để kế toán gán tay.</span>
-      <button class="btn rw" id="bSim">Giả lập 1 cư dân chuyển khoản</button></div>
+    $('#view').innerHTML = `<div class="alert green"><span class="grow"><b>Cách hoạt động:</b> tài khoản ngân hàng của BQL được nối với dịch vụ báo biến động số dư (SePay/Casso). Có tiền vào, hệ thống đọc nội dung chuyển khoản (ví dụ <b class="num">CM A1205 T11</b>) và số tiền, khớp đúng hóa đơn là tự đánh dấu đã thu và báo cho cư dân. Giao dịch ghi sai nội dung sẽ nằm ở danh sách dưới để kế toán gán tay.</span>
+      <button class="btn rw demo-ctl" id="bSim">Thử: 1 cư dân chuyển khoản</button></div>
       <div class="two-col"><div class="panel"><h3>Cần gán tay (${NC.unmatched.length})</h3>${NC.unmatched.map((t, k) => `<div class="req" style="grid-template-columns:1fr auto"><div><b class="num">${money(t.amount)}</b> từ ${esc(t.from)}<small>“${esc(t.memo)}” · ${t.at}</small>
           <select class="input rw" data-k="${k}" style="margin-top:8px;width:100%"><option value="">Chọn hóa đơn để gán…</option>${open.map((i) => `<option value="${i.no}" ${Math.abs(i.total - t.amount) < 1 || t.memo.toLowerCase().includes(i.unit.replace(/[-.]/g, '').toLowerCase()) ? 'selected' : ''}>${i.unit} · ${money(i.total)}${Math.abs(i.total - t.amount) < 1 ? ' — khớp số tiền' : ''}</option>`).join('')}</select></div>
           <button class="btn sm primary rw" data-assign="${k}">Gán</button></div>`).join('') || '<p class="muted" style="padding:24px;text-align:center;margin:0">Mọi giao dịch đã được khớp. 👍</p>'}</div>
       <div class="panel"><h3>Tự khớp gần đây</h3>${auto.map((i) => `<div class="line-item" style="padding:10px 16px"><span><b class="num">${i.unit}</b> · ${money(i.total)}<br><small class="muted num">${i.memo}</small></span><span class="muted num" style="font-size:12px">${i.paidAt}</span></div>`).join('')}</div></div>`;
-    document.querySelectorAll('[data-assign]').forEach((b) => b.onclick = () => {
+    document.querySelectorAll('[data-assign]').forEach((b) => b.onclick = async () => {
       const k = +b.dataset.assign, sel = document.querySelector(`select[data-k="${k}"]`).value; if (!sel) return toast('Chọn hóa đơn trước');
       const i = NC.invoices.find((x) => x.no === sel), t = NC.unmatched[k];
-      if (Math.abs(i.total - t.amount) > 0 && !confirm(`Số tiền chuyển ${money(t.amount)} khác hóa đơn ${money(i.total)}. Vẫn gán?`)) return;
+      if (Math.abs(i.total - t.amount) > 0 && !await ask({ title: 'Số tiền không khớp', body: `Cư dân chuyển <b>${money(t.amount)}</b>, hóa đơn ${i.unit} là <b>${money(i.total)}</b> (lệch ${money(Math.abs(i.total - t.amount))}). Vẫn gán?`, ok: 'Vẫn gán' })) return;
       markPaid(i, 'Chuyển khoản (gán tay)'); NC.unmatched.splice(k, 1); logAudit(`Gán giao dịch ${money(t.amount)} của ${t.from} cho ${i.unit}`); toast(`Đã gán cho ${i.unit}`); draw();
     });
     const sim = $('#bSim'); if (sim) sim.onclick = () => {
@@ -79,7 +79,7 @@ EXT_VIEWS.reconcile = function () {
 
 EXT_VIEWS.fees = function () {
   const F = NC.fees, B = NC.bank, dis = ro() ? 'disabled' : '';
-  $('#view').innerHTML = `<div class="two-col"><div class="panel"><h3>Biểu phí dự án Sunrise Riverside</h3><div style="padding:16px;display:grid;gap:14px">
+  $('#view').innerHTML = `<div class="two-col"><div class="panel"><h3>Biểu phí dự án Căn hộ Mẫu</h3><div style="padding:16px;display:grid;gap:14px">
       <div class="two"><label class="field">Phí quản lý (đ/m²/tháng)<input class="input num" data-f="mgmtPerM2" value="${F.mgmtPerM2}" ${dis}></label><label class="field">Nước (đ/m³)<input class="input num" data-f="water" value="${F.water}" ${dis}></label></div>
       <div class="two"><label class="field">Gửi ô tô (đ/tháng)<input class="input num" data-f="car" value="${F.car}" ${dis}></label><label class="field">Gửi xe máy (đ/tháng)<input class="input num" data-f="moto" value="${F.moto}" ${dis}></label></div>
       <label class="field">Gửi xe đạp (đ/tháng)<input class="input num" data-f="bike" value="${F.bike}" ${dis}></label>
@@ -91,7 +91,7 @@ EXT_VIEWS.fees = function () {
       <div style="display:flex;gap:12px;align-items:center"><div class="qr" id="qrPrev" style="width:120px"></div><small class="muted">Mã QR thử 10.000 đ. Quét bằng app ngân hàng để kiểm tra đúng tài khoản trước khi phát hành.</small></div>
       <div class="kv"><span>Báo biến động</span><b style="color:var(--owner)">● Đã kết nối SePay</b></div></div></div></div>`;
   $('#bk').value = B.bin;
-  const prev = () => { $('#qrPrev').innerHTML = NCU.qrSvg(NCU.vietqrPayload({ bin: $('#bk').value, account: $('#ba').value, amount: 10000, info: 'NC TEST' })); };
+  const prev = () => { $('#qrPrev').innerHTML = NCU.qrSvg(NCU.vietqrPayload({ bin: $('#bk').value, account: $('#ba').value, amount: 10000, info: 'CM TEST' })); };
   $('#bk').onchange = prev; $('#ba').oninput = prev; prev();
   document.querySelector('[data-f="mgmtPerM2"]').oninput = (e) => ($('#exM').textContent = money(70 * (+e.target.value || 0)));
   const sv = $('#bSaveFee'); if (sv) sv.onclick = () => { document.querySelectorAll('[data-f]').forEach((i) => (F[i.dataset.f] = +i.value || 0)); B.bin = $('#bk').value; B.account = $('#ba').value; B.bankName = $('#bk').selectedOptions[0].text; logAudit('Cập nhật biểu phí và tài khoản nhận tiền'); toast('Đã lưu, áp dụng từ kỳ sau'); };
@@ -121,7 +121,7 @@ EXT_VIEWS.privacy = function () {
       <div class="two-col"><div class="panel"><h3>Nhật ký truy cập dữ liệu nhạy cảm</h3><table class="grid"><thead><tr><th>Lúc</th><th>Ai</th><th>Xem/xuất gì</th><th>Lý do</th></tr></thead><tbody>${accessLog.map((a) => `<tr><td class="num">${a.at}</td><td>${esc(a.who)}</td><td>${esc(a.what)}</td><td class="muted">${esc(a.why)}</td></tr>`).join('')}</tbody></table></div>
       <div class="panel"><h3>Yêu cầu xóa dữ liệu</h3>${delReqs.map((d, k) => `<div class="req" style="grid-template-columns:1fr auto"><div><b>${esc(d.name)}</b> · ${d.unit}<small>Gửi ${d.at} · ${esc(d.note)}</small></div>${d.done ? '<span class="chip plain">Đã ẩn danh</span>' : `<button class="btn sm primary" data-del="${k}">Ẩn danh hóa</button>`}</div>`).join('')}
         <p class="muted" style="font-size:12px;padding:0 16px 12px">Ẩn danh hóa: xóa tên, số điện thoại, CCCD; giữ lại hóa đơn và lịch sử ở căn dưới dạng “Cư dân #id” để đối chiếu kế toán.</p></div></div>`;
-    document.querySelectorAll('[data-del]').forEach((b) => b.onclick = () => { const d = delReqs[+b.dataset.del]; if (!confirm(`Ẩn danh hóa dữ liệu của ${d.name}? Không thể hoàn tác.`)) return; d.done = true; logAudit(`Ẩn danh hóa dữ liệu cư dân cũ căn ${d.unit} theo yêu cầu`); toast('Đã ẩn danh hóa'); draw(); });
+    document.querySelectorAll('[data-del]').forEach((b) => b.onclick = async () => { const d = delReqs[+b.dataset.del]; if (!await ask({ title: `Ẩn danh hóa dữ liệu của ${d.name}?`, danger: true, ok: 'Ẩn danh hóa', body: 'Xóa tên, số điện thoại, CCCD. Hóa đơn và lịch sử ở căn được giữ dưới dạng “Cư dân #id”. <b>Không thể hoàn tác.</b>' })) return; d.done = true; logAudit(`Ẩn danh hóa dữ liệu cư dân cũ căn ${d.unit} theo yêu cầu`); toast('Đã ẩn danh hóa'); draw(); });
   };
   draw();
 };

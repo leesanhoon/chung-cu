@@ -3,28 +3,191 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NhàChung — Bản mẫu</title>
+<title>Cùng Mái — Phần mềm quản lý chung cư</title>
+<meta name="description" content="Cùng Mái: quản lý căn hộ, cư dân, thu phí bằng mã QR tự đối soát, báo sự cố, bảng tin và app cho cư dân. Dùng thử 60 ngày miễn phí.">
+<link rel="icon" href="brand/mark.svg" type="image/svg+xml">
 <script>if(location.protocol==='http:'&&location.hostname==='chungcu.tanninh.id.vn')location.replace('https://'+location.host+location.pathname+location.search+location.hash)</script>
-<link rel="stylesheet" href="base.css?v=1796310624">
+<link rel="stylesheet" href="base.css?v=1796311982">
 <style>
-  body { max-width: 760px; margin: 0 auto; padding: 64px 24px; }
-  h1 { font-size: 30px; margin-bottom: 8px; }
-  .lead { color: var(--muted); font-size: 16px; margin: 0 0 32px; }
-  a.entry { display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; padding: 20px 22px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; text-decoration: none; color: inherit; margin-bottom: 12px; }
-  a.entry:hover { border-color: var(--accent); }
-  a.entry b { font-size: 17px; }
-  a.entry span { color: var(--muted); grid-column: 1; }
+  body { background: var(--bg); }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 28px; }
+  nav.top { display: flex; align-items: center; gap: 22px; padding: 18px 0; }
+  nav.top .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 19px; letter-spacing: -.02em; margin-right: auto; text-decoration: none; color: var(--ink); }
+  nav.top .logo img { width: 34px; }
+  nav.top a.l { color: var(--muted); text-decoration: none; font-weight: 500; }
+  nav.top a.l:hover { color: var(--ink); }
+  .hero { display: grid; grid-template-columns: 1.05fr 1fr; gap: 48px; align-items: center; padding: 56px 0 64px; }
+  .hero h1 { font-size: 46px; line-height: 1.12; letter-spacing: -.03em; font-weight: 700; }
+  .hero h1 em { font-style: normal; color: var(--accent); }
+  .hero p.lead { font-size: 18px; color: var(--muted); line-height: 1.6; margin: 18px 0 28px; max-width: 520px; }
+  .cta { display: flex; gap: 10px; flex-wrap: wrap; }
+  .btn.lg { height: 48px; padding: 0 22px; font-size: 15px; border-radius: 10px; }
+  .hero .shot { position: relative; height: 420px; }
+  .hero .shot .web { position: absolute; inset: 0 60px 40px 0; background: #17201c; border-radius: 14px; box-shadow: var(--shadow); padding: 14px; display: grid; grid-template-columns: 90px 1fr; gap: 10px; }
+  .hero .shot .web .sb { display: grid; gap: 7px; align-content: start; }
+  .hero .shot .web .sb i { height: 9px; border-radius: 3px; background: #2c3832; } .hero .shot .web .sb i.on { background: #3d5a4c; }
+  .hero .shot .web .mn { background: var(--bg); border-radius: 8px; padding: 12px; display: grid; grid-template-rows: auto 1fr; gap: 10px; }
+  .hero .shot .kp { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; } .hero .shot .kp div { background: #fff; border-radius: 6px; height: 46px; border: 1px solid var(--line); padding: 7px; font-size: 10px; color: var(--muted); } .hero .shot .kp b { display: block; color: var(--ink); font-size: 14px; }
+  .hero .shot .grid8 { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; align-content: start; }
+  .hero .shot .grid8 i { height: 20px; border-radius: 4px; }
+  .hero .shot .ph { position: absolute; right: 0; bottom: 0; width: 190px; height: 360px; background: var(--bg); border-radius: 28px; box-shadow: 0 0 0 7px #1b1f1d, 0 24px 48px rgba(0,0,0,.25); overflow: hidden; }
+  .hero .shot .ph .hd { background: var(--accent); color: #fff; padding: 30px 14px 16px; font-size: 11px; } .hero .shot .ph .hd b { display: block; font-size: 14px; }
+  .hero .shot .ph .cd { background: #fff; margin: 10px; border-radius: 10px; border: 1px solid var(--line); padding: 10px; font-size: 10px; color: var(--muted); }
+  .hero .shot .ph .cd b { color: var(--ink); font-size: 15px; display: block; }
+  .hero .shot .ph .qrm { width: 84px; margin: 8px auto 0; } .hero .shot .ph .qrm svg { width: 100%; height: auto; display: block; }
+  section.band { padding: 64px 0; border-top: 1px solid var(--line); }
+  h2.sec { font-size: 30px; letter-spacing: -.02em; margin-bottom: 10px; } p.sub { color: var(--muted); font-size: 16px; margin: 0 0 32px; max-width: 640px; line-height: 1.6; }
+  .pains { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .pain { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
+  .pain .was { color: var(--muted); font-size: 14px; text-decoration: line-through; text-decoration-color: #c9b9b4; }
+  .pain b { display: block; font-size: 16px; margin: 8px 0 6px; } .pain p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.6; }
+  .feats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .feat { padding: 18px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); }
+  .feat .ic { width: 34px; height: 34px; border-radius: 9px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; margin-bottom: 12px; font-size: 17px; }
+  .feat b { display: block; margin-bottom: 4px; } .feat p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
+  .plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; align-items: stretch; }
+  .plan { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 24px; display: flex; flex-direction: column; }
+  .plan.hl { border: 2px solid var(--accent); position: relative; } .plan.hl::before { content: 'Phổ biến'; position: absolute; top: -12px; left: 22px; background: var(--accent); color: #fff; font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; }
+  .plan h3 { font-size: 18px; } .plan .price { font-size: 30px; font-weight: 700; letter-spacing: -.02em; margin: 12px 0 2px; } .plan .price small { font-size: 14px; font-weight: 500; color: var(--muted); }
+  .plan .eg { color: var(--muted); font-size: 13px; margin-bottom: 16px; }
+  .plan ul { list-style: none; padding: 0; margin: 0 0 22px; display: grid; gap: 9px; font-size: 14px; flex: 1; }
+  .plan li::before { content: '✓'; color: var(--accent); font-weight: 700; margin-right: 8px; }
+  .compare { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .compare .row { display: grid; grid-template-columns: 1.2fr 1fr 1fr; border-bottom: 1px solid var(--line); font-size: 14px; } .compare .row:last-child { border: 0; }
+  .compare .row > div { padding: 12px 16px; } .compare .row.h { background: #faf9f6; font-weight: 600; font-size: 13px; color: var(--muted); }
+  .compare .row div:nth-child(3) { color: var(--accent); font-weight: 500; }
+  details.q { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 0 18px; margin-bottom: 10px; }
+  details.q summary { cursor: pointer; padding: 16px 0; font-weight: 600; list-style: none; display: flex; justify-content: space-between; }
+  details.q summary::after { content: '+'; color: var(--muted); font-size: 20px; line-height: 1; } details.q[open] summary::after { content: '–'; }
+  details.q p { margin: 0 0 16px; color: var(--muted); line-height: 1.65; }
+  .trial { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; background: #17201c; color: #d7ddd9; border-radius: 18px; padding: 40px; }
+  .trial h2 { color: #fff; font-size: 28px; letter-spacing: -.02em; } .trial p { line-height: 1.65; }
+  .trial form { display: grid; gap: 12px; } .trial .input { height: 44px; background: #222d28; border-color: #34423b; color: #fff; }
+  .trial .input::placeholder { color: #84918b; }
+  .demo-links { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  a.entry { display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; padding: 20px 22px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; text-decoration: none; color: inherit; }
+  a.entry:hover { border-color: var(--accent); } a.entry b { font-size: 17px; } a.entry span { color: var(--muted); grid-column: 1; font-size: 14px; }
   a.entry i { grid-row: 1 / span 2; grid-column: 2; align-self: center; font-style: normal; color: var(--accent); font-weight: 600; }
-  .scope { margin-top: 32px; font-size: 13px; color: var(--muted); line-height: 1.7; }
+  footer { padding: 36px 0 48px; color: var(--muted); font-size: 13px; display: flex; gap: 12px; align-items: center; }
+  footer img { width: 22px; }
+  @media (max-width: 900px) {
+    .hero, .trial { grid-template-columns: 1fr; } .hero h1 { font-size: 34px; } .hero .shot { height: 360px; }
+    .pains, .plans, .demo-links { grid-template-columns: 1fr; } .feats { grid-template-columns: 1fr 1fr; }
+    nav.top a.l { display: none; } .compare .row { grid-template-columns: 1fr 1fr 1fr; font-size: 13px; }
+  }
 </style>
 </head>
 <body>
-  <span class="chip plain" style="margin-bottom:14px">Bản mẫu · dữ liệu giả</span>
-  <h1>NhàChung</h1>
-  <p class="lead">Phần mềm quản lý chung cư cho nhiều tòa nhà. Bản đầu tập trung vào căn hộ và cư dân.</p>
-  <a class="entry" href="admin.html#units"><b>Web ban quản lý</b><span>Sơ đồ tầng, hồ sơ căn, quét CCCD, hợp đồng thuê, thu phí & đối soát, khách ra vào, dữ liệu cá nhân</span><i>Mở →</i></a>
-  <a class="entry" href="resident.html"><b>App cư dân</b><span>OTP qua Zalo, đồng ý điều khoản, đóng phí bằng VietQR, mã cho khách, mời người nhà</span><i>Mở →</i></a>
-  <a class="entry" href="superadmin.html"><b>Quản trị sản phẩm</b><span>Dành cho chủ sản phẩm: khách hàng, gói, hạn dùng, doanh thu định kỳ</span><i>Mở →</i></a>
-  <div class="scope"><b>Mới trong bản này:</b> quét QR trên CCCD, hợp đồng thuê và nhắc hết hạn, giấy tờ căn hộ, bảo vệ dữ liệu cá nhân, thu phí có mã VietQR và tự đối soát, OTP qua Zalo, mã khách ra vào, vai trò Ban quản trị.<br><b>Mẹo:</b> ở web ban quản lý, ô “Xem như” ở góc dưới bên trái để đổi vai trò Quản trị / Lễ tân / Kế toán / Ban quản trị.<br><b>Chưa có:</b> báo sự cố, đặt tiện ích.</div>
+<div class="wrap">
+  <nav class="top"><a class="logo" href="#"><img src="brand/mark.svg" alt="">Cùng Mái</a><a class="l" href="#tinh-nang">Tính năng</a><a class="l" href="#bang-gia">Bảng giá</a><a class="l" href="#hoi-dap">Hỏi đáp</a><a class="btn" href="#demo">Xem demo</a><a class="btn primary" href="#dung-thu">Dùng thử miễn phí</a></nav>
+
+  <header class="hero">
+    <div>
+      <h1>Quản lý chung cư<br><em>gọn trong một app</em>, thu phí tự khớp sổ.</h1>
+      <p class="lead">Cùng Mái thay sổ sách, file Excel và nhóm Zalo bằng một hệ thống cho ban quản lý và một app cho cư dân. Cư dân quét mã QR là đóng phí, tiền về là hệ thống tự gạch nợ.</p>
+      <div class="cta"><a class="btn primary lg" href="#dung-thu">Dùng thử 60 ngày miễn phí</a><a class="btn lg" href="#demo">Xem demo trực tiếp →</a></div>
+    </div>
+    <div class="shot" aria-hidden="true">
+      <div class="web"><div class="sb"><i style="background:#1f6b55;height:16px;width:16px;border-radius:4px"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="mn"><div class="kp"><div>Đã thu<b>86%</b></div><div>Tự khớp<b>241</b></div><div>Sự cố mới<b>2</b></div></div>
+        <div class="grid8" id="g8"></div></div></div>
+      <div class="ph"><div class="hd">Xin chào<b>Căn A-12.05</b></div><div class="cd">Phí tháng 11<b>2.341.000 đ</b><div class="qrm" id="qrm"></div></div><div class="cd" style="font-size:10px"><span style="color:var(--owner);font-weight:600">● Đã giao kỹ thuật</span><br>Rò nước bồn rửa</div></div>
+    </div>
+  </header>
+</div>
+
+<section class="band"><div class="wrap">
+  <h2 class="sec">Ban quản lý đang mất thời gian ở đâu?</h2>
+  <p class="sub">Ba việc tốn công nhất mỗi tháng, và Cùng Mái làm thay thế nào.</p>
+  <div class="pains">
+    <div class="pain"><span class="was">Kế toán dò sao kê, gạch nợ tay</span><b>Tiền về là tự gạch nợ</b><p>Mỗi hóa đơn có mã VietQR riêng. Cư dân quét bằng app ngân hàng nào cũng được, hệ thống đọc nội dung chuyển khoản và tự đánh dấu đã thu. Chỉ những giao dịch ghi sai mới cần người xem.</p></div>
+    <div class="pain"><span class="was">Hồ sơ cư dân rải rác, người thuê đi rồi thẻ vẫn mở</span><b>Hồ sơ căn đầy đủ, kết thúc thuê một lần bấm</b><p>Quét QR trên CCCD là điền xong thông tin. Hợp đồng thuê có nhắc hết hạn; kết thúc thuê là tự khóa thẻ và dừng tính phí gửi xe.</p></div>
+    <div class="pain"><span class="was">Phản ánh qua điện thoại, nhóm Zalo trôi tin</span><b>Sự cố có mã, có người nhận, có hạn xử lý</b><p>Cư dân báo kèm ảnh trong app, ban quản lý giao người xử lý, cư dân thấy tiến độ và đánh giá sau khi xong. Thông báo đăng một lần, biết ai đã đọc.</p></div>
+  </div>
+</div></section>
+
+<section class="band" id="tinh-nang"><div class="wrap">
+  <h2 class="sec">Đủ cho vận hành hằng ngày</h2>
+  <p class="sub">Web cho ban quản lý (quản trị, lễ tân, kế toán, Ban quản trị), app Android/iOS cho cư dân.</p>
+  <div class="feats">
+    <div class="feat"><div class="ic">▦</div><b>Sơ đồ tầng</b><p>Nhìn cả tòa theo màu: chủ ở, cho thuê, trống. Bấm căn là thấy hồ sơ.</p></div>
+    <div class="feat"><div class="ic">⌗</div><b>Quét CCCD</b><p>Quét mã QR trên CCCD gắn chip, tự điền họ tên, ngày sinh, địa chỉ.</p></div>
+    <div class="feat"><div class="ic">₫</div><b>Thu phí & VietQR</b><p>Phí quản lý, gửi xe, nước tự tính. Mã QR riêng từng hóa đơn.</p></div>
+    <div class="feat"><div class="ic">⇄</div><b>Tự đối soát</b><p>Nối tài khoản ngân hàng qua dịch vụ báo số dư, tiền về là tự khớp.</p></div>
+    <div class="feat"><div class="ic">⚠</div><b>Báo sự cố</b><p>Kèm ảnh, giao việc, theo dõi tiến độ, cư dân đánh giá.</p></div>
+    <div class="feat"><div class="ic">✉</div><b>Bảng tin & Zalo</b><p>Đăng thông báo theo tòa, gửi kèm Zalo, đếm số người đã đọc.</p></div>
+    <div class="feat"><div class="ic">⌂</div><b>Hợp đồng thuê</b><p>Nhắc hết hạn 30 và 7 ngày, gia hạn, kết thúc thuê một lần bấm.</p></div>
+    <div class="feat"><div class="ic">◫</div><b>Khách ra vào</b><p>Cư dân tạo mã QR cho khách, shipper; bảo vệ quét để cho vào.</p></div>
+    <div class="feat"><div class="ic">◈</div><b>Dữ liệu cá nhân</b><p>Thiết kế theo Luật Bảo vệ dữ liệu cá nhân: đồng ý, che CCCD, nhật ký truy cập.</p></div>
+    <div class="feat"><div class="ic">◎</div><b>Phân quyền</b><p>Quản trị, lễ tân, kế toán, Ban quản trị, mỗi người thấy đúng phần việc.</p></div>
+    <div class="feat"><div class="ic">⤓</div><b>Nhập từ Excel</b><p>Đưa dữ liệu cũ vào trong một buổi; dòng lỗi được chỉ rõ để sửa.</p></div>
+    <div class="feat"><div class="ic">≡</div><b>Nhật ký</b><p>Ai sửa gì, lúc nào. Ban quản trị xem số liệu thu chi minh bạch.</p></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2 class="sec">So với cách đang làm</h2>
+  <p class="sub">Phần lớn ban quản lý hiện dùng Excel và nhóm Zalo. Đây là khác biệt thực tế.</p>
+  <div class="compare">
+    <div class="row h"><div></div><div>Excel + nhóm Zalo</div><div>Cùng Mái</div></div>
+    <div class="row"><div>Xác nhận cư dân đã đóng phí</div><div>Dò sao kê, nhờ cư dân gửi ảnh</div><div>Tự khớp khi tiền về</div></div>
+    <div class="row"><div>Nhắc phí</div><div>Gọi điện, nhắn từng nhà</div><div>Một nút, gửi qua Zalo kèm mã QR</div></div>
+    <div class="row"><div>Phản ánh, sự cố</div><div>Trôi trong nhóm chat</div><div>Có mã, người nhận, tiến độ</div></div>
+    <div class="row"><div>Người thuê chuyển đi</div><div>Dễ quên khóa thẻ, dừng phí xe</div><div>Kết thúc thuê là tự xử lý</div></div>
+    <div class="row"><div>Ai xem được CCCD</div><div>Ai có file là xem được</div><div>Che số, chỉ quản trị xem, có nhật ký</div></div>
+    <div class="row"><div>Báo cáo cho Ban quản trị</div><div>Làm tay cuối tháng</div><div>Ban quản trị tự xem, chỉ đọc</div></div>
+  </div>
+</div></section>
+
+<section class="band" id="bang-gia"><div class="wrap">
+  <h2 class="sec">Bảng giá rõ ràng, tính theo số căn</h2>
+  <p class="sub">Không phí cài đặt. Hỗ trợ nhập dữ liệu cũ miễn phí. Giá chưa gồm VAT.</p>
+  <div class="plans">
+    <div class="plan"><h3>Dùng thử</h3><div class="price">0 đ</div><div class="eg">60 ngày, tối đa 500 căn</div><ul><li>Đầy đủ tính năng gói Chuẩn</li><li>Hỗ trợ nhập dữ liệu từ Excel</li><li>Hết hạn: dữ liệu được giữ, chỉ xem</li></ul><a class="btn lg" href="#dung-thu" style="justify-content:center">Bắt đầu dùng thử</a></div>
+    <div class="plan hl"><h3>Chuẩn</h3><div class="price">3.000 đ <small>/căn/tháng</small></div><div class="eg">Tòa 300 căn ≈ 900.000 đ/tháng</div><ul><li>Căn hộ, cư dân, xe, thẻ, CCCD</li><li>Thu phí VietQR + tự đối soát</li><li>Báo sự cố, bảng tin</li><li>App cư dân Android/iOS</li><li>Khách ra vào, hợp đồng thuê</li></ul><a class="btn primary lg" href="#dung-thu" style="justify-content:center">Đăng ký</a></div>
+    <div class="plan"><h3>Nâng cao</h3><div class="price">5.000 đ <small>/căn/tháng</small></div><div class="eg">Cho công ty quản lý nhiều dự án</div><ul><li>Mọi thứ của gói Chuẩn</li><li>Nhiều dự án trên một tài khoản</li><li>Báo cáo cho Ban quản trị</li><li>Hỗ trợ ưu tiên</li></ul><a class="btn lg" href="#dung-thu" style="justify-content:center">Liên hệ</a></div>
+  </div>
+  <p class="muted" style="font-size:13px;margin-top:16px">Tin nhắn Zalo (OTP, nhắc phí) tính theo số tin thực gửi, theo giá của Zalo. Phí dịch vụ báo biến động số dư (SePay/Casso) do ban quản lý đăng ký trực tiếp.</p>
+</div></section>
+
+<section class="band" id="hoi-dap"><div class="wrap" style="max-width:820px">
+  <h2 class="sec">Câu hỏi thường gặp</h2>
+  <p class="sub">Những điều ban quản lý và Ban quản trị hay hỏi trước khi chuyển sang phần mềm.</p>
+  <details class="q"><summary>Dữ liệu của chúng tôi lưu ở đâu, ai xem được?</summary><p>Dữ liệu lưu trên máy chủ đặt tại Việt Nam, mỗi ban quản lý có vùng dữ liệu tách riêng. Số CCCD được mã hóa và hiển thị che, chỉ vai trò Quản trị xem đầy đủ và mỗi lần xem đều ghi nhật ký. Đội Cùng Mái không tự truy cập dữ liệu của bạn nếu không có yêu cầu hỗ trợ.</p></details>
+  <details class="q"><summary>Có tuân thủ Luật Bảo vệ dữ liệu cá nhân không?</summary><p>Hệ thống được thiết kế theo các yêu cầu chính của luật: cư dân đồng ý trước khi dữ liệu được xử lý, có quyền xem, tải bản sao và yêu cầu xóa; dữ liệu nhạy cảm được che và ghi nhật ký truy cập. Ban quản lý vẫn là bên chịu trách nhiệm xử lý dữ liệu; chúng tôi cung cấp mẫu điều khoản và hỗ trợ khi cần.</p></details>
+  <details class="q"><summary>Dữ liệu cũ đang ở Excel, chuyển sang thế nào?</summary><p>Gửi file Excel đang dùng, đội Cùng Mái chuyển giúp miễn phí trong gói dùng thử. Hoặc tự nhập bằng file mẫu: hệ thống kiểm tra từng dòng, chỉ ra dòng lỗi để sửa trước khi nhập.</p></details>
+  <details class="q"><summary>Cư dân lớn tuổi không dùng app thì sao?</summary><p>Họ vẫn nhận nhắc phí và thông báo qua Zalo, quét mã QR trên hóa đơn giấy để chuyển khoản, hoặc đóng tiền mặt tại quầy. Lễ tân ghi nhận và ký giấy đồng ý thay cho bước bấm trên app.</p></details>
+  <details class="q"><summary>Có xuất hóa đơn điện tử (VAT) không?</summary><p>Bản hiện tại xuất phiếu thu và hóa đơn dịch vụ dạng PDF. Kết nối hóa đơn điện tử nằm trong kế hoạch phát triển; nếu ban quản lý cần ngay, chúng tôi xuất dữ liệu theo mẫu của nhà cung cấp hóa đơn điện tử bạn đang dùng.</p></details>
+  <details class="q"><summary>Tiền phí có đi qua Cùng Mái không?</summary><p>Không. Cư dân chuyển thẳng vào tài khoản ngân hàng của ban quản lý. Cùng Mái chỉ nhận thông báo có tiền về để khớp hóa đơn, không giữ và không chuyển tiền.</p></details>
+  <details class="q"><summary>Ngừng dùng thì lấy dữ liệu về thế nào?</summary><p>Xuất toàn bộ căn hộ, cư dân, hóa đơn, lịch sử ra Excel bất cứ lúc nào. Sau khi ngừng, dữ liệu được giữ 90 ngày để bạn tải về rồi mới xóa hẳn.</p></details>
+  <details class="q"><summary>Có sự cố thì ai hỗ trợ?</summary><p>Hỗ trợ qua Zalo và điện thoại trong giờ hành chính; gói Nâng cao có hỗ trợ ưu tiên. Trong 2 tuần đầu, đội Cùng Mái đồng hành trực tiếp với lễ tân và kế toán để vận hành quen.</p></details>
+</div></section>
+
+<section class="band" id="demo"><div class="wrap">
+  <h2 class="sec">Xem demo trực tiếp</h2>
+  <p class="sub">Dự án mẫu “Căn hộ Mẫu” với 2 tòa, 304 căn và dữ liệu giả. Bấm thoải mái, không ảnh hưởng gì.</p>
+  <div class="demo-links">
+    <a class="entry" href="admin.html#overview"><b>Web ban quản lý</b><span>Sơ đồ tầng, thu phí và đối soát, sự cố, bảng tin, hợp đồng thuê. Góc dưới bên trái có ô “Xem như” để đổi vai trò.</span><i>Mở →</i></a>
+    <a class="entry" href="resident.html"><b>App cư dân</b><span>Đăng nhập OTP, đóng phí bằng mã QR, báo sự cố kèm ảnh, bảng tin, mã cho khách.</span><i>Mở →</i></a>
+  </div>
+</div></section>
+
+<section class="band" id="dung-thu" style="border:0"><div class="wrap">
+  <div class="trial">
+    <div><h2>Dùng thử 60 ngày, không cần thẻ</h2><p>Để lại thông tin, chúng tôi liên hệ trong 1 ngày làm việc để tạo tài khoản và giúp chuyển dữ liệu từ Excel.</p><p style="color:#8c9892;font-size:14px">Ưu đãi cho 5 tòa nhà đầu tiên: giảm 50% năm đầu, đổi lại góp ý để hoàn thiện sản phẩm.</p></div>
+    <form id="fTrial"><input class="input" placeholder="Họ tên" required><input class="input" placeholder="Số điện thoại / Zalo" inputmode="tel" required><input class="input" placeholder="Tên tòa nhà / công ty quản lý"><input class="input" placeholder="Số căn hộ (ước tính)" inputmode="numeric"><button class="btn primary lg" style="justify-content:center">Đăng ký dùng thử</button><p id="tOk" style="margin:0;color:#9fd9bf" hidden>Cảm ơn bạn! Chúng tôi sẽ liên hệ trong 1 ngày làm việc.</p></form>
+  </div>
+</div></section>
+
+<div class="wrap"><footer><img src="brand/mark.svg" alt="">© 2026 Cùng Mái · Phần mềm quản lý chung cư</footer></div>
+
+<script src="vendor/qrcode.js?v=1796311982"></script>
+<script src="util.js?v=1796311982"></script>
+<script>
+  document.getElementById('qrm').innerHTML = NCU.qrSvg(NCU.vietqrPayload({ bin: '970436', account: '1023456789', amount: 2341000, info: 'CM A1205 T11' }));
+  const g = document.getElementById('g8'), col = ['#dcefe4', '#dcefe4', '#f7ebd5', '#dcefe4', '#eeedea', '#dcefe4', '#f7ebd5', '#dcefe4'];
+  g.innerHTML = Array.from({ length: 64 }, (_, i) => `<i style="background:${col[(i * 7 + (i >> 3)) % 8]}"></i>`).join('');
+  document.getElementById('fTrial').onsubmit = (e) => { e.preventDefault(); e.target.querySelector('button').disabled = true; document.getElementById('tOk').hidden = false; };
+</script>
 </body>
 </html>

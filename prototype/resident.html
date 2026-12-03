@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NhàChung — App cư dân</title>
-<link rel="stylesheet" href="base.css?v=1796310624">
+<title>Cùng Mái — App cư dân</title>
+<link rel="icon" href="brand/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="base.css?v=1796311982">
 <style>
   body { min-height: 100vh; display: grid; place-items: center; padding: 24px; background: #e9e7e1; }
   .stage { display: flex; gap: 40px; align-items: flex-start; }
@@ -56,6 +57,13 @@
   .seg { display: flex; gap: 8px; flex-wrap: wrap; }
   .seg button { border: 1px solid var(--line-strong); background: var(--surface); border-radius: 999px; padding: 8px 14px; cursor: pointer; }
   .seg button.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 500; }
+  .tabbar button { position: relative; }
+  .tabbar .dot { position: absolute; top: 8px; left: calc(50% + 8px); width: 8px; height: 8px; border-radius: 50%; background: var(--danger); }
+  .tk { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; padding: 12px 0; border-bottom: 1px solid var(--line); cursor: pointer; }
+  .tk:last-child { border: 0; } .tk small { color: var(--muted); font-size: 12px; }
+  .nw { padding: 12px 0; border-bottom: 1px solid var(--line); } .nw:last-child { border: 0; }
+  .nw b { display: block; } .nw p { margin: 4px 0; font-size: 13px; line-height: 1.55; } .nw small { color: var(--muted); font-size: 12px; }
+  .stars button { border: 0; background: none; font-size: 28px; cursor: pointer; color: #d0b15a; padding: 0 2px; }
   .phone .toast { bottom: 100px; position: absolute; white-space: nowrap; }
   @media (max-width: 760px) {
     body { padding: 0; display: block; }
@@ -72,7 +80,7 @@
 
     <!-- Đăng nhập -->
     <section class="scr on" id="s-login"><div class="pad" style="padding-top:60px;display:grid;gap:18px">
-      <div style="width:52px;height:52px;border-radius:14px;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:700;font-size:22px">N</div>
+      <img src="brand/mark.svg" alt="Cùng Mái" style="width:56px;height:56px">
       <div><div class="big">Chào cư dân</div><p class="muted" style="margin:6px 0 0">Đăng nhập bằng số điện thoại đã đăng ký với ban quản lý tòa nhà.</p></div>
       <label class="field">Số điện thoại<input class="input" id="ph" inputmode="tel" value="0908 123 456"></label>
       <div class="field" style="display:grid;gap:8px;font-weight:500;font-size:13px">Nhận mã qua<div class="seg" id="otpVia"><button class="on">Zalo</button><button>Tin nhắn SMS</button></div></div>
@@ -85,7 +93,7 @@
       <div><div class="big">Nhập mã OTP</div><p class="muted" style="margin:6px 0 0">Mã 6 số đã gửi qua <b id="viaShow">Zalo</b> tới <b id="phShow"></b></p></div>
       <div class="otp"></div>
       <button class="btn primary wide" id="bVerify">Xác nhận</button>
-      <p class="muted" style="font-size:12px">Bản mẫu: nhập 6 số bất kỳ.</p>
+      <p class="muted" style="font-size:12px">Chưa nhận được mã? Gửi lại sau 60 giây.</p>
     </div></section>
 
     <!-- Đồng ý điều khoản dữ liệu cá nhân (lần đầu) -->
@@ -106,7 +114,7 @@
     <!-- Trang chủ -->
     <section class="scr" id="s-home">
       <div class="home-hd"><small>Xin chào</small><div style="font-size:20px;font-weight:600" id="hName"></div>
-        <button class="unit-switch" id="bUnit"><span id="hUnit"></span> · Sunrise Riverside ▾</button></div>
+        <button class="unit-switch" id="bUnit"><span id="hUnit"></span> · Căn hộ Mẫu ▾</button></div>
       <div class="pad lift">
         <div class="card"><div class="facts4"><div>Loại căn<b id="hType"></b></div><div>Diện tích<b id="hArea"></b></div><div>Tầng<b id="hFloor"></b></div></div></div>
         <div class="card"><h3>Người trong hộ <a href="#" data-go="family">Quản lý ›</a></h3><div id="hMembers"></div></div>
@@ -114,8 +122,9 @@
         <div class="card" id="hBill" style="cursor:pointer"></div>
         <div id="hLease"></div>
         <button class="btn wide" style="margin-top:12px" data-go="guest">＋ Tạo mã cho khách / shipper</button>
-        <h3 style="font-size:13px;color:var(--muted);font-weight:500;margin:18px 0 8px">Sắp có</h3>
-        <div class="soon"><div><b>Báo sự cố</b>Gửi kèm ảnh, theo dõi xử lý</div><div><b>Đặt tiện ích</b>BBQ, sân tennis…</div></div>
+        <button class="btn wide" style="margin-top:8px" data-go="tnew">⚠ Báo sự cố</button>
+        <h3 style="font-size:13px;color:var(--muted);font-weight:500;margin:18px 0 8px;display:flex;justify-content:space-between">Bảng tin <a href="#" data-go="news">Xem tất cả ›</a></h3>
+        <div id="hNews"></div>
       </div>
     </section>
 
@@ -167,6 +176,29 @@
       <div id="gOut" hidden class="card" style="text-align:center"></div>
     </div></section>
 
+    <!-- Sự cố -->
+    <section class="scr" id="s-tk"><div class="pad">
+      <div class="big" style="margin:10px 0 14px">Sự cố đã báo</div>
+      <div id="tkList"></div>
+      <button class="btn primary wide" style="margin-top:14px" data-go="tnew">+ Báo sự cố mới</button>
+    </div></section>
+    <section class="scr" id="s-tnew"><div class="pad" style="display:grid;gap:14px">
+      <button class="back" data-go="tk">‹ Sự cố</button>
+      <div class="big">Báo sự cố</div>
+      <div class="field" style="display:grid;gap:8px;font-weight:500;font-size:13px">Loại<div class="seg" id="tCat"><button class="on">Điện nước</button><button>Thang máy</button><button>Vệ sinh</button><button>An ninh</button><button>Khác</button></div></div>
+      <label class="field">Mô tả ngắn<input class="input" id="tTitle" placeholder="VD: Rò nước dưới bồn rửa"></label>
+      <div class="field" style="display:grid;gap:8px;font-weight:500;font-size:13px">Ảnh<label class="btn" style="justify-content:center;height:46px;border-style:dashed">Chụp / chọn ảnh<input type="file" accept="image/*" id="tPhoto" hidden multiple></label><span class="muted" id="tPhN" style="font-weight:400"></span></div>
+      <div class="field" style="display:grid;gap:8px;font-weight:500;font-size:13px">Vị trí<div class="seg" id="tWhere"><button class="on">Trong căn hộ</button><button>Khu vực chung</button></div></div>
+      <button class="btn primary wide" id="bTk">Gửi ban quản lý</button>
+    </div></section>
+    <section class="scr" id="s-tdet"><div class="pad" id="tDet"></div></section>
+
+    <!-- Bảng tin -->
+    <section class="scr" id="s-news"><div class="pad">
+      <div class="big" style="margin:10px 0 14px">Bảng tin</div>
+      <div id="nList"></div>
+    </div></section>
+
     <!-- Dữ liệu của tôi -->
     <section class="scr" id="s-data"><div class="pad">
       <button class="back" data-go="me">‹ Tài khoản</button>
@@ -193,7 +225,8 @@
     <nav class="tabbar hide" id="tabbar">
       <button data-tab="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></svg>Căn hộ</button>
       <button data-tab="bill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Phí</button>
-      <button data-tab="family"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.8a3.3 3.3 0 0 1 0 6.4M18 14.8c1.8.6 3 2.4 3.5 5.2"/></svg>Hộ gia đình</button>
+      <button data-tab="tk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3.5 17.5l3 3 5.8-5.8a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg>Sự cố<i class="dot" id="tkDot" hidden></i></button>
+      <button data-tab="news"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M8 9h5M8 13h5"/></svg>Bảng tin</button>
       <button data-tab="me"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.2 4-6.5 8-6.5s7 2.3 8 6.5"/></svg>Tài khoản</button>
     </nav>
 
@@ -203,16 +236,17 @@
   </div>
 
   <div class="note">
-    <h1>App cư dân · bản mẫu</h1>
-    <p>Đây là app dành cho cư dân, mô phỏng trên khung điện thoại. Bản thật sẽ là app Android/iOS.</p>
-    <ol><li>Chọn nhận OTP qua Zalo, bấm “Nhận mã OTP”, nhập 6 số bất kỳ</li><li>Lần đầu: đọc và đồng ý điều khoản dữ liệu cá nhân</li><li>Tab “Phí”: quét mã VietQR bằng app ngân hàng thật để xem thông tin tự điền (đừng chuyển tiền); bấm “Giả lập đã chuyển khoản”</li><li>Trang chủ → “Tạo mã cho khách / shipper”</li><li>Bấm tên căn ở đầu trang để chuyển căn</li><li>Tài khoản → Dữ liệu của tôi → yêu cầu xóa</li></ol>
+    <h1><img src="brand/mark.svg" alt="" style="width:22px;vertical-align:-4px;margin-right:6px">App cư dân Cùng Mái</h1>
+    <p>Mô phỏng app Android/iOS dành cho cư dân. Dữ liệu là dữ liệu mẫu.</p>
+    <ol><li>Bấm “Nhận mã OTP”, nhập 6 số bất kỳ</li><li>Lần đầu: đồng ý điều khoản dữ liệu cá nhân</li><li>Tab “Phí”: quét mã QR bằng app ngân hàng để xem thông tin tự điền (đừng chuyển tiền)</li><li>Trang chủ → “Báo sự cố”, rồi xem ở tab “Sự cố”</li><li>Trang chủ → “Tạo mã cho khách / shipper”</li><li>Tài khoản → Dữ liệu của tôi</li></ol>
     <p>Mọi đề nghị từ app sẽ hiện ở mục <a href="admin.html#requests">Yêu cầu chờ duyệt</a> bên web ban quản lý.</p>
   </div>
 </div>
 
-<script src="vendor/qrcode.js?v=1796310624"></script>
-<script src="util.js?v=1796310624"></script>
-<script src="data.js?v=1796310624"></script>
+<script src="ui.js?v=1796311982"></script>
+<script src="vendor/qrcode.js?v=1796311982"></script>
+<script src="util.js?v=1796311982"></script>
+<script src="data.js?v=1796311982"></script>
 <script>
 const $ = (s) => document.querySelector(s);
 document.querySelector('.otp').innerHTML = '<input maxlength="1" inputmode="numeric">'.repeat(6);
@@ -230,7 +264,7 @@ function show(id) {
   const inApp = !['login', 'otp'].includes(id);
   $('#tabbar').classList.toggle('hide', !inApp);
   $('#tabbar').classList.toggle('hide', !inApp || id === 'consent');
-  const tab = { home: 'home', veh: 'home', guest: 'home', bill: 'bill', family: 'family', invite: 'family', me: 'me', data: 'me' }[id];
+  const tab = { home: 'home', veh: 'home', guest: 'home', family: 'home', invite: 'home', tnew: 'tk', tdet: 'tk', bill: 'bill', tk: 'tk', news: 'news', me: 'me', data: 'me' }[id];
   document.querySelectorAll('#tabbar button').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
   if (id === 'home') renderHome();
   if (id === 'family') renderFamily();
@@ -238,6 +272,9 @@ function show(id) {
   if (id === 'me') renderMe();
   if (id === 'bill') renderBill();
   if (id === 'data') renderData();
+  if (id === 'tk') renderTk();
+  if (id === 'news') renderNews();
+  if (id === 'tnew') { $('#tTitle').value = ''; $('#tPhN').textContent = ''; }
   if (id === 'guest') { $('#gForm').hidden = false; $('#gOut').hidden = true; }
 }
 document.addEventListener('click', (e) => {
@@ -250,7 +287,7 @@ document.querySelector('.otp').addEventListener('input', (e) => { if (e.target.v
 $('#bVerify').onclick = () => { const code = [...document.querySelectorAll('.otp input')].map((i) => i.value).join(''); if (code.length < 6) return toast('Nhập đủ 6 số'); show(consented ? 'home' : 'consent'); };
 let consented = false, zaloOptIn = false, delRequested = false;
 const segs = (sel) => document.querySelectorAll(sel + ' button').forEach((b) => b.onclick = () => document.querySelectorAll(sel + ' button').forEach((x) => x.classList.toggle('on', x === b)));
-['#otpVia', '#gKind', '#gTime'].forEach(segs);
+['#otpVia', '#gKind', '#gTime', '#tCat', '#tWhere'].forEach(segs);
 $('#cOk1').onchange = () => ($('#bConsent').disabled = !$('#cOk1').checked);
 $('#bConsent').onclick = () => { consented = new Date().toLocaleString('vi-VN'); zaloOptIn = $('#cOk2').checked; show('home'); };
 
@@ -266,6 +303,7 @@ function renderHome() {
   $('#hBill').innerHTML = inv ? `<h3>Phí tháng ${inv.period} <span>${inv.status === 'paid' ? '<span class="chip owner">Đã đóng</span>' : `<span class="chip rent">Hạn ${inv.due.split('-').reverse().slice(0, 2).join('/')}</span>`}</span></h3><div style="display:flex;justify-content:space-between;align-items:center"><b class="num" style="font-size:22px">${NCU.money(inv.total)}</b>${inv.status === 'paid' ? '' : '<span class="btn sm primary">Thanh toán</span>'}</div>` : '<h3>Phí</h3><p class="muted">Không có hóa đơn cho căn này.</p>';
   $('#hBill').onclick = () => show('bill');
   const l = NC.leases.find((x) => x.unit === cur);
+  $('#hNews').innerHTML = `<div class="card" style="cursor:pointer" data-go="news">${sortedNews().slice(0, 2).map(newsHtml).join('')}</div>`;
   $('#hLease').innerHTML = l ? `<div class="card"><h3>Hợp đồng cho thuê</h3><div style="font-size:14px">Người thuê: <b>${l.tenant}</b><br>Hết hạn: <b>${l.end.split('-').reverse().join('/')}</b></div></div>` : '';
 }
 
@@ -277,7 +315,7 @@ function renderBill() {
     <div class="item" style="font-weight:600;font-size:16px"><span>Tổng</span><span class="num">${NCU.money(inv.total)}</span></div>
     ${paid ? `<p class="muted" style="font-size:13px">Đã nhận lúc ${inv.paidAt} · ${inv.via}</p>` : `<div style="text-align:center;margin-top:8px"><div style="width:220px;margin:0 auto" class="qr">${NCU.qrSvg(NCU.vietqrPayload({ bin: NC.bank.bin, account: NC.bank.account, amount: inv.total, info: inv.memo }))}</div>
       <p style="font-size:13px;margin:6px 0">Mở app ngân hàng → Quét QR<br><span class="muted">${NC.bank.bankName} · ${NC.bank.account}<br>Nội dung: <b class="num">${inv.memo}</b></span></p>
-      <button class="btn wide" id="bSimPay">Giả lập: đã chuyển khoản xong</button></div>`}`;
+      <button class="btn wide demo-ctl" id="bSimPay">Thử: coi như đã chuyển khoản</button></div>`}`;
   $('#bHist').innerHTML = ['10/2026', '09/2026', '08/2026'].map((p, k) => `<div class="item" style="font-size:14px"><span>Tháng ${p}</span><span class="num">${NCU.money(inv.total - k * 15929)}</span></div>`).join('');
   const sp = $('#bSimPay'); if (sp) sp.onclick = () => { sp.disabled = true; sp.textContent = 'Đang chờ ngân hàng báo…'; setTimeout(() => { inv.status = 'paid'; inv.via = 'Chuyển khoản (tự khớp)'; inv.paidAt = new Date().toLocaleString('vi-VN'); toast('✓ Đã nhận ' + NCU.money(inv.total) + '. Cảm ơn bạn!'); renderBill(); }, 1400); };
 }
@@ -286,8 +324,8 @@ $('#bGuest').onclick = () => {
   const n = $('#gName').value.trim() || document.querySelector('#gKind .on').textContent;
   const code = Math.random().toString(36).slice(2, 7).toUpperCase();
   $('#gForm').hidden = true; $('#gOut').hidden = false;
-  $('#gOut').innerHTML = `<b style="font-size:16px">${n}</b><p class="muted" style="margin:4px 0 10px">Đến căn ${cur} · ${document.querySelector('#gTime .on').textContent}</p><div class="qr" style="width:200px;margin:0 auto">${NCU.qrSvg('NC-VISIT:' + code)}</div><div class="num" style="font-size:28px;font-weight:600;letter-spacing:.15em;margin:8px 0">${code}</div><p class="muted" style="font-size:13px">Gửi mã này cho khách. Bảo vệ quét QR hoặc nhập mã để cho vào, bạn sẽ nhận thông báo khi khách đến.</p><button class="btn primary wide" id="gShare">Gửi qua Zalo</button><button class="btn wide" style="margin-top:8px" data-go="home">Xong</button>`;
-  $('#gShare').onclick = () => toast('Bản mẫu: mở Zalo để gửi mã cho khách');
+  $('#gOut').innerHTML = `<b style="font-size:16px">${n}</b><p class="muted" style="margin:4px 0 10px">Đến căn ${cur} · ${document.querySelector('#gTime .on').textContent}</p><div class="qr" style="width:200px;margin:0 auto">${NCU.qrSvg('CM-VISIT:' + code)}</div><div class="num" style="font-size:28px;font-weight:600;letter-spacing:.15em;margin:8px 0">${code}</div><p class="muted" style="font-size:13px">Gửi mã này cho khách. Bảo vệ quét QR hoặc nhập mã để cho vào, bạn sẽ nhận thông báo khi khách đến.</p><button class="btn primary wide" id="gShare">Gửi qua Zalo</button><button class="btn wide" style="margin-top:8px" data-go="home">Xong</button>`;
+  $('#gShare').onclick = () => toast('Đã mở Zalo để gửi mã cho khách');
   $('#gName').value = '';
 };
 
@@ -298,8 +336,8 @@ function renderData() {
   $('#bDelete').textContent = delRequested ? 'Đã gửi yêu cầu xóa — BQL xử lý trong 72 giờ' : 'Yêu cầu xóa dữ liệu';
   $('#bDelete').disabled = delRequested;
 }
-$('#bExport').onclick = () => toast('Bản mẫu: tải file JSON/PDF chứa toàn bộ dữ liệu của bạn');
-$('#bDelete').onclick = () => { if (!confirm('Gửi yêu cầu xóa dữ liệu? Khi còn ở căn hộ, BQL chỉ xóa được dữ liệu không bắt buộc. Hóa đơn được giữ dạng ẩn danh theo luật kế toán.')) return; delRequested = true; renderData(); toast('Đã gửi yêu cầu xóa'); };
+$('#bExport').onclick = () => toast('Đã tạo file PDF chứa toàn bộ dữ liệu của bạn');
+$('#bDelete').onclick = async () => { if (!await ask({ title: 'Gửi yêu cầu xóa dữ liệu?', danger: true, ok: 'Gửi yêu cầu', body: 'Khi còn ở căn hộ, ban quản lý chỉ xóa được dữ liệu không bắt buộc. Hóa đơn được giữ dạng ẩn danh theo luật kế toán.' })) return; delRequested = true; renderData(); toast('Đã gửi yêu cầu xóa'); };
 
 $('#bUnit').onclick = () => {
   $('#sheet').innerHTML = `<b style="font-size:16px">Chọn căn hộ</b>` + myUnits.map((c) => `<button class="opt" data-u="${c}"><span>${c}<small>${NC.unit(c).type} · ${NC.unit(c).area} m² · ${c === 'A-12.05' ? 'Chủ hộ' : 'Chủ sở hữu, đang cho thuê'}</small></span>${c === cur ? '✓' : ''}</button>`).join('');
@@ -335,6 +373,38 @@ $('#bAddVeh').onclick = () => {
   document.querySelectorAll('#vk button').forEach((b) => b.onclick = () => document.querySelectorAll('#vk button').forEach((x) => x.classList.toggle('on', x === b)));
   $('#vGo').onclick = () => { if (!$('#vp').value.trim()) return toast('Nhập biển số'); closeSheet(); toast('Đã gửi, BQL sẽ duyệt và cấp vé xe'); };
 };
+
+/* ---- Sự cố ---- */
+const TKS = { new: ['Đã gửi', 'warn'], doing: ['Đang xử lý', 'rent'], done: ['Đã xong', 'owner'] };
+const myTk = () => NC.tickets.filter((t) => t.unit === cur);
+function renderTk() {
+  const L = myTk();
+  $('#tkList').innerHTML = `<div class="card">${L.map((t) => `<div class="tk" data-t="${t.id}"><b>${t.title}</b><span class="chip ${TKS[t.status][1]}">${TKS[t.status][0]}</span><small>${t.id} · ${t.cat} · ${t.at.slice(8, 10)}/${t.at.slice(5, 7)} ${t.at.slice(11)}</small><small>${t.who || ''}</small></div>`).join('') || '<p class="muted">Chưa có sự cố nào. Có gì hỏng hóc, bấm nút dưới để báo cho ban quản lý.</p>'}</div>`;
+  document.querySelectorAll('[data-t]').forEach((e) => e.onclick = () => openTk(e.dataset.t));
+}
+function openTk(id) {
+  const t = NC.tickets.find((x) => x.id === id);
+  $('#tDet').innerHTML = `<button class="back" data-go="tk">‹ Sự cố</button><div class="big" style="font-size:20px;margin:4px 0 6px">${t.title}</div>
+    <p class="muted" style="margin:0 0 12px">${t.id} · ${t.cat} · <span class="chip ${TKS[t.status][1]}">${TKS[t.status][0]}</span></p>
+    <div class="card"><h3>Diễn biến</h3>${t.log.map((l) => `<div class="item" style="font-size:13px;display:block;padding:8px 0"><span class="muted num">${l.at}</span><br>${l.t}</div>`).join('')}</div>
+    ${t.status === 'done' ? `<div class="card" style="text-align:center"><h3 style="justify-content:center">Bạn thấy xử lý thế nào?</h3><div class="stars" id="stars">${[1, 2, 3, 4, 5].map((k) => `<button data-s="${k}">${k <= (t.rating || 0) ? '★' : '☆'}</button>`).join('')}</div></div>` : ''}`;
+  show('tdet');
+  document.querySelectorAll('#stars button').forEach((b) => b.onclick = () => { t.rating = +b.dataset.s; t.log.push({ at: 'vừa xong', t: `Cư dân đánh giá ${t.rating}★` }); toast('Cảm ơn bạn đã đánh giá'); openTk(id); });
+}
+$('#tPhoto').onchange = (e) => ($('#tPhN').textContent = `Đã chọn ${e.target.files.length} ảnh`);
+$('#bTk').onclick = () => {
+  const title = $('#tTitle').value.trim(); if (!title) return toast('Mô tả ngắn sự cố');
+  const id = 'SC-' + (1043 + NC.tickets.length);
+  const d = new Date(), at = `2026-12-03 ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  NC.tickets.unshift({ id, unit: cur, by: me.name, cat: document.querySelector('#tCat .on').textContent, title, at, status: 'new', who: '', photo: !!$('#tPhoto').files.length, log: [{ at: 'vừa xong', t: 'Bạn đã gửi' + (document.querySelector('#tWhere .on').textContent === 'Khu vực chung' ? ' (khu vực chung)' : '') }] });
+  toast('Đã gửi. Ban quản lý sẽ phản hồi trong 2 giờ'); show('tk');
+  setTimeout(() => { const t = NC.tickets.find((x) => x.id === id); if (!t || t.status !== 'new') return; t.status = 'doing'; t.who = 'Kỹ thuật: Anh Dũng'; t.log.push({ at: 'vừa xong', t: 'BQL đã giao Kỹ thuật: Anh Dũng' }); $('#tkDot').hidden = false; toast('Sự cố ' + id + ' đã được giao kỹ thuật'); if (document.querySelector('#s-tk.on')) renderTk(); }, 4000);
+};
+/* ---- Bảng tin ---- */
+const newsHtml = (n) => `<div class="nw"><b>${n.pin ? '<span class="chip plain" style="margin-right:6px">Ghim</span>' : ''}${n.title}</b><p>${n.body}</p><small>${n.at.split('-').reverse().join('/')} · Ban quản lý</small></div>`;
+const sortedNews = () => [...NC.news].sort((a, b) => (b.pin - a.pin) || b.at.localeCompare(a.at));
+function renderNews() { $('#nList').innerHTML = `<div class="card">${sortedNews().map(newsHtml).join('')}</div>`; }
+document.querySelector('#tabbar [data-tab="tk"]').addEventListener('click', () => ($('#tkDot').hidden = true));
 
 function renderMe() { $('#meAv').textContent = initials(me.name); $('#meName').textContent = me.name; $('#mePhone').textContent = '0908 123 456 · Chủ hộ ' + cur; $('#meReq').textContent = (invites.length ? invites.length + ' chờ duyệt ' : '') + '›'; }
 </script>
