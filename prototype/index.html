@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NhàChung — Bản mẫu</title>
+<script>if(location.protocol==='http:'&&location.hostname==='chungcu.tanninh.id.vn')location.replace('https://'+location.host+location.pathname+location.search+location.hash)</script>
+<link rel="stylesheet" href="base.css">
+<style>
+  body { max-width: 760px; margin: 0 auto; padding: 64px 24px; }
+  h1 { font-size: 30px; margin-bottom: 8px; }
+  .lead { color: var(--muted); font-size: 16px; margin: 0 0 32px; }
+  a.entry { display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; padding: 20px 22px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; text-decoration: none; color: inherit; margin-bottom: 12px; }
+  a.entry:hover { border-color: var(--accent); }
+  a.entry b { font-size: 17px; }
+  a.entry span { color: var(--muted); grid-column: 1; }
+  a.entry i { grid-row: 1 / span 2; grid-column: 2; align-self: center; font-style: normal; color: var(--accent); font-weight: 600; }
+  .scope { margin-top: 32px; font-size: 13px; color: var(--muted); line-height: 1.7; }
+</style>
+</head>
+<body>
+  <span class="chip plain" style="margin-bottom:14px">Bản mẫu · dữ liệu giả</span>
+  <h1>NhàChung</h1>
+  <p class="lead">Phần mềm quản lý chung cư cho nhiều tòa nhà. Bản đầu tập trung vào căn hộ và cư dân.</p>
+  <a class="entry" href="admin.html#units"><b>Web ban quản lý</b><span>Sơ đồ tầng, hồ sơ căn, chuyển vào/ra, cư dân, xe & thẻ, nhập Excel, duyệt yêu cầu</span><i>Mở →</i></a>
+  <a class="entry" href="resident.html"><b>App cư dân</b><span>Đăng nhập OTP, xem căn hộ, mời người nhà, đề nghị thêm xe</span><i>Mở →</i></a>
+  <div class="scope"><b>Chưa có ở bản này:</b> thu phí/hóa đơn, báo sự cố, thông báo, đặt tiện ích. Dữ liệu đã thiết kế để gắn thêm sau.</div>
+</body>
+</html>

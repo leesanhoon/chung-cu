@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NhàChung — App cư dân</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  body { min-height: 100vh; display: grid; place-items: center; padding: 24px; background: #e9e7e1; }
+  .stage { display: flex; gap: 40px; align-items: flex-start; }
+  .note { max-width: 280px; color: var(--muted); font-size: 13px; padding-top: 40px; }
+  .note h1 { color: var(--ink); font-size: 18px; margin-bottom: 8px; }
+  .note ol { padding-left: 18px; line-height: 1.7; }
+  .phone { width: 390px; height: 800px; background: var(--bg); border-radius: 44px; box-shadow: 0 0 0 10px #1b1f1d, 0 30px 60px rgba(0,0,0,.25); overflow: hidden; position: relative; display: flex; flex-direction: column; }
+  .status { height: 44px; display: flex; justify-content: space-between; align-items: center; padding: 0 28px; font-size: 13px; font-weight: 600; flex-shrink: 0; }
+  .scr { flex: 1; overflow: auto; display: none; flex-direction: column; }
+  .scr.on { display: flex; }
+  .pad { padding: 8px 20px 20px; }
+  .tabbar { display: flex; border-top: 1px solid var(--line); background: var(--surface); padding-bottom: 18px; flex-shrink: 0; }
+  .tabbar button { flex: 1; border: 0; background: none; padding: 10px 0 4px; font-size: 11px; color: var(--muted); cursor: pointer; display: grid; justify-items: center; gap: 3px; min-height: 52px; }
+  .tabbar button svg { width: 22px; height: 22px; }
+  .tabbar button.on { color: var(--accent); font-weight: 600; }
+  .tabbar.hide { display: none; }
+
+  .big { font-size: 26px; font-weight: 600; letter-spacing: -.02em; }
+  .otp { display: flex; gap: 8px; }
+  .otp input { width: 48px; height: 56px; text-align: center; font-size: 22px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--surface); }
+  .wide { width: 100%; height: 50px; justify-content: center; font-size: 15px; border-radius: 12px; }
+  .phone .input { height: 50px; border-radius: 12px; font-size: 16px; width: 100%; }
+
+  .home-hd { background: var(--accent); color: #fff; padding: 14px 20px 22px; }
+  .home-hd small { opacity: .8; }
+  .unit-switch { display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,.14); border: 0; color: #fff; border-radius: 999px; padding: 6px 12px; font-weight: 600; cursor: pointer; margin-top: 10px; }
+  .card { background: var(--surface); border-radius: 14px; border: 1px solid var(--line); padding: 14px 16px; }
+  .card + .card { margin-top: 12px; }
+  .card h3 { font-size: 13px; color: var(--muted); font-weight: 500; margin-bottom: 8px; display: flex; justify-content: space-between; }
+  .facts4 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; font-size: 12px; color: var(--muted); }
+  .facts4 b { display: block; color: var(--ink); font-size: 15px; font-weight: 600; }
+  .lift { margin-top: -12px; position: relative; }
+  .mem { display: grid; grid-template-columns: 36px 1fr auto; gap: 10px; align-items: center; padding: 8px 0; }
+  .mem + .mem { border-top: 1px solid var(--line); }
+  .av { width: 36px; height: 36px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; font-weight: 600; font-size: 13px; }
+  .mem small { display: block; color: var(--muted); font-size: 12px; }
+  .soon { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .soon div { background: var(--surface); border: 1px dashed var(--line-strong); border-radius: 12px; padding: 12px; font-size: 13px; color: var(--muted); }
+  .soon b { display: block; color: var(--ink); font-weight: 500; }
+  .back { border: 0; background: none; padding: 8px 0; color: var(--accent); font-weight: 500; cursor: pointer; }
+  .item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .item:last-child { border: 0; }
+  .sheet-bg { position: absolute; inset: 0; background: rgba(0,0,0,.3); display: none; z-index: 5; }
+  .sheet { position: absolute; left: 0; right: 0; bottom: 0; background: var(--surface); border-radius: 20px 20px 0 0; padding: 18px 20px 34px; transform: translateY(100%); transition: .2s; z-index: 6; }
+  .sheet.on { transform: none; } .sheet-bg.on { display: block; }
+  .opt { display: flex; justify-content: space-between; align-items: center; width: 100%; padding: 14px 4px; border: 0; border-bottom: 1px solid var(--line); background: none; cursor: pointer; text-align: left; }
+  .opt small { display: block; color: var(--muted); }
+  .pill-st { font-size: 12px; padding: 3px 9px; border-radius: 999px; background: var(--rent-soft); color: var(--rent); font-weight: 500; }
+  .seg { display: flex; gap: 8px; flex-wrap: wrap; }
+  .seg button { border: 1px solid var(--line-strong); background: var(--surface); border-radius: 999px; padding: 8px 14px; cursor: pointer; }
+  .seg button.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 500; }
+  .phone .toast { bottom: 100px; position: absolute; white-space: nowrap; }
+  @media (max-width: 760px) {
+    body { padding: 0; display: block; }
+    .stage { display: block; }
+    .note { display: none; }
+    .phone { width: 100vw; height: 100dvh; border-radius: 0; box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="phone" id="phone">
+    <div class="status"><span>9:41</span><span>●●● 100%</span></div>
+
+    <!-- Đăng nhập -->
+    <section class="scr on" id="s-login"><div class="pad" style="padding-top:60px;display:grid;gap:18px">
+      <div style="width:52px;height:52px;border-radius:14px;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:700;font-size:22px">N</div>
+      <div><div class="big">Chào cư dân</div><p class="muted" style="margin:6px 0 0">Đăng nhập bằng số điện thoại đã đăng ký với ban quản lý tòa nhà.</p></div>
+      <label class="field">Số điện thoại<input class="input" id="ph" inputmode="tel" value="0908 123 456"></label>
+      <button class="btn primary wide" id="bSend">Nhận mã OTP</button>
+      <p class="muted" style="font-size:12px">Chưa đăng ký? Liên hệ lễ tân hoặc nhờ chủ hộ mời bạn qua app.</p>
+    </div></section>
+
+    <section class="scr" id="s-otp"><div class="pad" style="padding-top:30px;display:grid;gap:18px">
+      <button class="back" data-go="login">‹ Đổi số</button>
+      <div><div class="big">Nhập mã OTP</div><p class="muted" style="margin:6px 0 0">Mã 6 số đã gửi tới <b id="phShow"></b></p></div>
+      <div class="otp">${'<input maxlength="1" inputmode="numeric">'.repeat(6)}</div>
+      <button class="btn primary wide" id="bVerify">Xác nhận</button>
+      <p class="muted" style="font-size:12px">Bản mẫu: nhập 6 số bất kỳ.</p>
+    </div></section>
+
+    <!-- Trang chủ -->
+    <section class="scr" id="s-home">
+      <div class="home-hd"><small>Xin chào</small><div style="font-size:20px;font-weight:600" id="hName"></div>
+        <button class="unit-switch" id="bUnit"><span id="hUnit"></span> · Sunrise Riverside ▾</button></div>
+      <div class="pad lift">
+        <div class="card"><div class="facts4"><div>Loại căn<b id="hType"></b></div><div>Diện tích<b id="hArea"></b></div><div>Tầng<b id="hFloor"></b></div></div></div>
+        <div class="card"><h3>Người trong hộ <a href="#" data-go="family">Quản lý ›</a></h3><div id="hMembers"></div></div>
+        <div class="card"><h3>Xe & thẻ <a href="#" data-go="veh">Xem ›</a></h3><div id="hVeh" style="font-size:14px"></div></div>
+        <h3 style="font-size:13px;color:var(--muted);font-weight:500;margin:18px 0 8px">Sắp có</h3>
+        <div class="soon"><div><b>Hóa đơn & phí</b>Xem và thanh toán phí</div><div><b>Báo sự cố</b>Gửi kèm ảnh, theo dõi xử lý</div><div><b>Thông báo</b>Tin từ ban quản lý</div><div><b>Đặt tiện ích</b>BBQ, sân tennis…</div></div>
+      </div>
+    </section>
+
+    <!-- Người trong hộ -->
+    <section class="scr" id="s-family"><div class="pad">
+      <button class="back" data-go="home">‹ Trang chủ</button>
+      <div class="big" style="margin:4px 0 14px">Người trong hộ</div>
+      <div class="card" id="fList"></div>
+      <div id="fPending"></div>
+      <button class="btn primary wide" style="margin-top:16px" id="bInvite">+ Mời người nhà</button>
+      <p class="muted" style="font-size:12px">Người được mời dùng app sau khi ban quản lý duyệt.</p>
+    </div></section>
+
+    <section class="scr" id="s-invite"><div class="pad" style="display:grid;gap:16px">
+      <button class="back" data-go="family">‹ Hủy</button>
+      <div class="big">Mời người nhà</div>
+      <label class="field">Họ tên<input class="input" id="iName" placeholder="Nguyễn Gia Huy"></label>
+      <label class="field">Số điện thoại<input class="input" id="iPhone" inputmode="tel" placeholder="09xx xxx xxx"></label>
+      <div class="field" style="display:grid;gap:8px;font-weight:500;font-size:13px">Quan hệ với chủ hộ<div class="seg" id="iRel"><button class="on">Vợ/Chồng</button><button>Con</button><button>Bố/Mẹ</button><button>Khác</button></div></div>
+      <button class="btn primary wide" id="bSendInvite">Gửi yêu cầu</button>
+    </div></section>
+
+    <!-- Xe & thẻ -->
+    <section class="scr" id="s-veh"><div class="pad">
+      <button class="back" data-go="home">‹ Trang chủ</button>
+      <div class="big" style="margin:4px 0 14px">Xe & thẻ</div>
+      <div class="card"><h3>Xe</h3><div id="vList"></div></div>
+      <div class="card"><h3>Thẻ ra vào</h3><div id="cList"></div></div>
+      <button class="btn wide" style="margin-top:16px" id="bAddVeh">Đề nghị thêm xe</button>
+    </div></section>
+
+    <!-- Tài khoản -->
+    <section class="scr" id="s-me"><div class="pad">
+      <div class="big" style="margin:10px 0 14px">Tài khoản</div>
+      <div class="card"><div class="mem"><div class="av" id="meAv"></div><div><b id="meName"></b><small id="mePhone"></small></div></div></div>
+      <div class="card">
+        <div class="item"><span>Đề nghị sửa thông tin cá nhân</span><span class="muted">›</span></div>
+        <div class="item"><span>Yêu cầu đã gửi</span><span class="muted" id="meReq">›</span></div>
+        <div class="item"><span>Ngôn ngữ</span><span class="muted">Tiếng Việt ›</span></div>
+      </div>
+      <button class="btn danger wide" style="margin-top:16px" data-go="login">Đăng xuất</button>
+    </div></section>
+
+    <nav class="tabbar hide" id="tabbar">
+      <button data-tab="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></svg>Căn hộ</button>
+      <button data-tab="family"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.8a3.3 3.3 0 0 1 0 6.4M18 14.8c1.8.6 3 2.4 3.5 5.2"/></svg>Hộ gia đình</button>
+      <button data-tab="me"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.2 4-6.5 8-6.5s7 2.3 8 6.5"/></svg>Tài khoản</button>
+    </nav>
+
+    <div class="sheet-bg" id="sheetBg"></div>
+    <div class="sheet" id="sheet"></div>
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <div class="note">
+    <h1>App cư dân · bản mẫu</h1>
+    <p>Đây là app dành cho cư dân, mô phỏng trên khung điện thoại. Bản thật sẽ là app Android/iOS.</p>
+    <ol><li>Bấm “Nhận mã OTP”, nhập 6 số bất kỳ</li><li>Bấm tên căn ở đầu trang để chuyển căn</li><li>Vào “Hộ gia đình” → Mời người nhà</li><li>Vào “Xe & thẻ” → Đề nghị thêm xe</li></ol>
+    <p>Mọi đề nghị từ app sẽ hiện ở mục <a href="admin.html#requests">Yêu cầu chờ duyệt</a> bên web ban quản lý.</p>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script>
+const $ = (s) => document.querySelector(s);
+document.querySelector('.otp').innerHTML = '<input maxlength="1" inputmode="numeric">'.repeat(6);
+const toast = (m) => { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2200); };
+const initials = (n) => n.split(' ').slice(-2).map((w) => w[0]).join('');
+
+const me = NC.byId(NC.unit('A-12.05').members[0]);
+// Chủ hộ này sở hữu thêm 1 căn khác ở tòa B (minh họa nhiều căn)
+const myUnits = ['A-12.05', 'B-07.02'];
+let cur = 'A-12.05';
+const invites = [];
+
+function show(id) {
+  document.querySelectorAll('.scr').forEach((s) => s.classList.toggle('on', s.id === 's-' + id));
+  const inApp = !['login', 'otp'].includes(id);
+  $('#tabbar').classList.toggle('hide', !inApp);
+  const tab = { home: 'home', veh: 'home', family: 'family', invite: 'family', me: 'me' }[id];
+  document.querySelectorAll('#tabbar button').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
+  if (id === 'home') renderHome();
+  if (id === 'family') renderFamily();
+  if (id === 'veh') renderVeh();
+  if (id === 'me') renderMe();
+}
+document.addEventListener('click', (e) => {
+  const g = e.target.closest('[data-go]'); if (g) { e.preventDefault(); show(g.dataset.go); }
+  const t = e.target.closest('[data-tab]'); if (t) show(t.dataset.tab);
+});
+
+$('#bSend').onclick = () => { const v = $('#ph').value.replace(/\s/g, ''); if (!/^0\d{9}$/.test(v)) return toast('Số điện thoại cần 10 số'); $('#phShow').textContent = $('#ph').value; show('otp'); setTimeout(() => document.querySelector('.otp input').focus(), 50); };
+document.querySelector('.otp').addEventListener('input', (e) => { if (e.target.value && e.target.nextElementSibling) e.target.nextElementSibling.focus(); });
+$('#bVerify').onclick = () => { const code = [...document.querySelectorAll('.otp input')].map((i) => i.value).join(''); if (code.length < 6) return toast('Nhập đủ 6 số'); show('home'); };
+
+function renderHome() {
+  const u = NC.unit(cur);
+  $('#hName').textContent = me.name; $('#hUnit').textContent = cur;
+  $('#hType').textContent = u.type; $('#hArea').textContent = u.area + ' m²'; $('#hFloor').textContent = u.floor;
+  const mem = u.members.map(NC.byId);
+  $('#hMembers').innerHTML = mem.length ? mem.map((p) => `<div class="mem"><div class="av">${initials(p.name)}</div><div>${p.name}<small>${p.role}${p.relation ? ' · ' + p.relation : ''}</small></div></div>`).join('') : '<p class="muted">Căn đang cho thuê, bạn là chủ sở hữu.</p>';
+  const v = NC.vehicles.filter((x) => x.unit === cur);
+  $('#hVeh').innerHTML = `${v.length} xe · ${NC.cards.filter((c) => c.unit === cur).length} thẻ ra vào`;
+}
+
+$('#bUnit').onclick = () => {
+  $('#sheet').innerHTML = `<b style="font-size:16px">Chọn căn hộ</b>` + myUnits.map((c) => `<button class="opt" data-u="${c}"><span>${c}<small>${NC.unit(c).type} · ${NC.unit(c).area} m² · ${c === 'A-12.05' ? 'Chủ hộ' : 'Chủ sở hữu, đang cho thuê'}</small></span>${c === cur ? '✓' : ''}</button>`).join('');
+  $('#sheet').classList.add('on'); $('#sheetBg').classList.add('on');
+  document.querySelectorAll('[data-u]').forEach((b) => b.onclick = () => { cur = b.dataset.u; closeSheet(); renderHome(); });
+};
+const closeSheet = () => { $('#sheet').classList.remove('on'); $('#sheetBg').classList.remove('on'); };
+$('#sheetBg').onclick = closeSheet;
+
+function renderFamily() {
+  const mem = NC.unit(cur).members.map(NC.byId);
+  $('#fList').innerHTML = mem.map((p) => `<div class="mem"><div class="av">${initials(p.name)}</div><div>${p.name}<small>${p.role}${p.relation ? ' · ' + p.relation : ''}</small></div>${p.app ? '<span class="chip owner">Có app</span>' : '<span class="chip plain">Chưa</span>'}</div>`).join('') || '<p class="muted">Chưa có ai.</p>';
+  $('#fPending').innerHTML = invites.length ? `<div class="card" style="margin-top:12px"><h3>Đang chờ duyệt</h3>${invites.map((i) => `<div class="mem"><div class="av">${initials(i.name)}</div><div>${i.name}<small>${i.rel} · ${i.phone}</small></div><span class="pill-st">Chờ BQL</span></div>`).join('')}</div>` : '';
+}
+$('#bInvite').onclick = () => show('invite');
+document.querySelectorAll('#iRel button').forEach((b) => b.onclick = () => document.querySelectorAll('#iRel button').forEach((x) => x.classList.toggle('on', x === b)));
+$('#bSendInvite').onclick = () => {
+  const name = $('#iName').value.trim(), phone = $('#iPhone').value.trim();
+  if (!name) return toast('Nhập họ tên'); if (!/^0\d{9}$/.test(phone.replace(/\s/g, ''))) return toast('Số điện thoại cần 10 số');
+  invites.push({ name, phone, rel: document.querySelector('#iRel .on').textContent });
+  $('#iName').value = ''; $('#iPhone').value = '';
+  show('family'); toast('Đã gửi, chờ ban quản lý duyệt');
+};
+
+function renderVeh() {
+  const v = NC.vehicles.filter((x) => x.unit === cur), c = NC.cards.filter((x) => x.unit === cur);
+  $('#vList').innerHTML = v.map((x) => `<div class="item"><span>${x.kind}<br><b class="num">${x.plate}</b></span><span class="muted">${x.color}</span></div>`).join('') || '<p class="muted">Chưa có xe.</p>';
+  $('#cList').innerHTML = c.map((x) => `<div class="item"><span><b class="num">${x.no}</b><br><small class="muted">${NC.byId(x.resident).name}</small></span><span class="chip ${x.state === 'Khóa' ? 'warn' : 'owner'}">${x.state}</span></div>`).join('') || '<p class="muted">Chưa có thẻ.</p>';
+}
+$('#bAddVeh').onclick = () => {
+  $('#sheet').innerHTML = `<b style="font-size:16px">Đề nghị thêm xe</b><div style="display:grid;gap:12px;margin-top:14px"><div class="seg" id="vk"><button class="on">Xe máy</button><button>Ô tô</button><button>Xe đạp</button></div><input class="input" placeholder="Biển số, ví dụ 59-T2 418.55" id="vp"><input class="input" placeholder="Màu xe" id="vc"><button class="btn primary wide" id="vGo">Gửi ban quản lý</button></div>`;
+  $('#sheet').classList.add('on'); $('#sheetBg').classList.add('on');
+  document.querySelectorAll('#vk button').forEach((b) => b.onclick = () => document.querySelectorAll('#vk button').forEach((x) => x.classList.toggle('on', x === b)));
+  $('#vGo').onclick = () => { if (!$('#vp').value.trim()) return toast('Nhập biển số'); closeSheet(); toast('Đã gửi, BQL sẽ duyệt và cấp vé xe'); };
+};
+
+function renderMe() { $('#meAv').textContent = initials(me.name); $('#meName').textContent = me.name; $('#mePhone').textContent = '0908 123 456 · Chủ hộ ' + cur; $('#meReq').textContent = (invites.length ? invites.length + ' chờ duyệt ' : '') + '›'; }
+</script>
+</body>
+</html>
