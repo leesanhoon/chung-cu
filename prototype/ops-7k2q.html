@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cùng Mái — Quản trị sản phẩm</title>
+<title>Chung Nhà — Quản trị sản phẩm</title>
 <meta name="robots" content="noindex, nofollow">
-<link rel="icon" href="brand/mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="base.css?v=1796311982">
+<link rel="icon" href="brand/mark.svg?v=1796312613" type="image/svg+xml">
+<link rel="stylesheet" href="base.css?v=1796312613">
 <style>
   body { max-width: 1180px; margin: 0 auto; padding: 32px 28px; }
   header { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
@@ -21,7 +21,7 @@
 </style>
 </head>
 <body>
-<header><img src="brand/mark.svg" alt="" style="width:34px"><h1>Quản trị sản phẩm Cùng Mái</h1><span class="muted">Chỉ dành cho chủ sản phẩm</span><button class="btn primary" id="bNew">+ Thêm khách hàng</button></header>
+<header><img src="brand/mark.svg?v=1796312613" alt="" style="width:34px"><h1>Quản trị sản phẩm Chung Nhà</h1><span class="muted">Chỉ dành cho chủ sản phẩm</span><button class="btn primary" id="bNew">+ Thêm khách hàng</button></header>
 <div class="kpis" id="kpis"></div>
 <div class="panel"><table class="grid"><thead><tr><th>Khách hàng</th><th>Dự án</th><th style="text-align:right">Số căn</th><th>Gói</th><th style="text-align:right">Tiền/tháng</th><th>Hết hạn</th><th>Trạng thái</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
 <div class="plans">
@@ -30,9 +30,9 @@
   <div class="plan"><b>Nâng cao</b><span class="p">5.000 đ/căn/tháng</span><br>Thêm Zalo ZNS (tính riêng theo tin), nhiều dự án, báo cáo cho Ban quản trị, hỗ trợ ưu tiên.</div>
 </div>
 <div class="toast" id="toast"></div>
-<script src="ui.js?v=1796311982"></script>
-<script src="util.js?v=1796311982"></script>
-<script src="data.js?v=1796311982"></script>
+<script src="ui.js?v=1796312613"></script>
+<script src="util.js?v=1796312613"></script>
+<script src="data.js?v=1796312613"></script>
 <script>
 const $ = (s) => document.querySelector(s);
 const toast = (m) => { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2200); };

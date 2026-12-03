@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cùng Mái — App cư dân</title>
-<link rel="icon" href="brand/mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="base.css?v=1796311982">
+<title>Chung Nhà — App cư dân</title>
+<link rel="icon" href="brand/mark.svg?v=1796312613" type="image/svg+xml">
+<link rel="stylesheet" href="base.css?v=1796312613">
 <style>
   body { min-height: 100vh; display: grid; place-items: center; padding: 24px; background: #e9e7e1; }
   .stage { display: flex; gap: 40px; align-items: flex-start; }
@@ -80,7 +80,7 @@
 
     <!-- Đăng nhập -->
     <section class="scr on" id="s-login"><div class="pad" style="padding-top:60px;display:grid;gap:18px">
-      <img src="brand/mark.svg" alt="Cùng Mái" style="width:56px;height:56px">
+      <img src="brand/mark.svg?v=1796312613" alt="Chung Nhà" style="width:56px;height:56px">
       <div><div class="big">Chào cư dân</div><p class="muted" style="margin:6px 0 0">Đăng nhập bằng số điện thoại đã đăng ký với ban quản lý tòa nhà.</p></div>
       <label class="field">Số điện thoại<input class="input" id="ph" inputmode="tel" value="0908 123 456"></label>
       <div class="field" style="display:grid;gap:8px;font-weight:500;font-size:13px">Nhận mã qua<div class="seg" id="otpVia"><button class="on">Zalo</button><button>Tin nhắn SMS</button></div></div>
@@ -236,17 +236,17 @@
   </div>
 
   <div class="note">
-    <h1><img src="brand/mark.svg" alt="" style="width:22px;vertical-align:-4px;margin-right:6px">App cư dân Cùng Mái</h1>
+    <h1><img src="brand/mark.svg?v=1796312613" alt="" style="width:22px;vertical-align:-4px;margin-right:6px">App cư dân Chung Nhà</h1>
     <p>Mô phỏng app Android/iOS dành cho cư dân. Dữ liệu là dữ liệu mẫu.</p>
     <ol><li>Bấm “Nhận mã OTP”, nhập 6 số bất kỳ</li><li>Lần đầu: đồng ý điều khoản dữ liệu cá nhân</li><li>Tab “Phí”: quét mã QR bằng app ngân hàng để xem thông tin tự điền (đừng chuyển tiền)</li><li>Trang chủ → “Báo sự cố”, rồi xem ở tab “Sự cố”</li><li>Trang chủ → “Tạo mã cho khách / shipper”</li><li>Tài khoản → Dữ liệu của tôi</li></ol>
     <p>Mọi đề nghị từ app sẽ hiện ở mục <a href="admin.html#requests">Yêu cầu chờ duyệt</a> bên web ban quản lý.</p>
   </div>
 </div>
 
-<script src="ui.js?v=1796311982"></script>
-<script src="vendor/qrcode.js?v=1796311982"></script>
-<script src="util.js?v=1796311982"></script>
-<script src="data.js?v=1796311982"></script>
+<script src="ui.js?v=1796312613"></script>
+<script src="vendor/qrcode.js?v=1796312613"></script>
+<script src="util.js?v=1796312613"></script>
+<script src="data.js?v=1796312613"></script>
 <script>
 const $ = (s) => document.querySelector(s);
 document.querySelector('.otp').innerHTML = '<input maxlength="1" inputmode="numeric">'.repeat(6);
@@ -324,7 +324,7 @@ $('#bGuest').onclick = () => {
   const n = $('#gName').value.trim() || document.querySelector('#gKind .on').textContent;
   const code = Math.random().toString(36).slice(2, 7).toUpperCase();
   $('#gForm').hidden = true; $('#gOut').hidden = false;
-  $('#gOut').innerHTML = `<b style="font-size:16px">${n}</b><p class="muted" style="margin:4px 0 10px">Đến căn ${cur} · ${document.querySelector('#gTime .on').textContent}</p><div class="qr" style="width:200px;margin:0 auto">${NCU.qrSvg('CM-VISIT:' + code)}</div><div class="num" style="font-size:28px;font-weight:600;letter-spacing:.15em;margin:8px 0">${code}</div><p class="muted" style="font-size:13px">Gửi mã này cho khách. Bảo vệ quét QR hoặc nhập mã để cho vào, bạn sẽ nhận thông báo khi khách đến.</p><button class="btn primary wide" id="gShare">Gửi qua Zalo</button><button class="btn wide" style="margin-top:8px" data-go="home">Xong</button>`;
+  $('#gOut').innerHTML = `<b style="font-size:16px">${n}</b><p class="muted" style="margin:4px 0 10px">Đến căn ${cur} · ${document.querySelector('#gTime .on').textContent}</p><div class="qr" style="width:200px;margin:0 auto">${NCU.qrSvg('CN-VISIT:' + code)}</div><div class="num" style="font-size:28px;font-weight:600;letter-spacing:.15em;margin:8px 0">${code}</div><p class="muted" style="font-size:13px">Gửi mã này cho khách. Bảo vệ quét QR hoặc nhập mã để cho vào, bạn sẽ nhận thông báo khi khách đến.</p><button class="btn primary wide" id="gShare">Gửi qua Zalo</button><button class="btn wide" style="margin-top:8px" data-go="home">Xong</button>`;
   $('#gShare').onclick = () => toast('Đã mở Zalo để gửi mã cho khách');
   $('#gName').value = '';
 };

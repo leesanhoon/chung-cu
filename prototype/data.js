@@ -125,7 +125,7 @@
     invoices.push({ no: `HD2611-${u.code.replace(/[-.]/g, '')}`, unit: u.code, period: '11/2026', due: '2026-12-10', lines, total, status: st,
       paidAt: st === 'paid' ? `2026-12-0${1 + Math.floor(rnd() * 3)} ${String(8 + Math.floor(rnd() * 12)).padStart(2, '0')}:${String(Math.floor(rnd() * 60)).padStart(2, '0')}` : null,
       via: st === 'paid' ? (rnd() < 0.85 ? 'Chuyển khoản (tự khớp)' : 'Tiền mặt') : null,
-      memo: `CM ${u.code.replace(/[-.]/g, '')} T11` });
+      memo: `CN ${u.code.replace(/[-.]/g, '')} T11` });
   });
 
   // Giao dịch ngân hàng chưa khớp được (sai nội dung)

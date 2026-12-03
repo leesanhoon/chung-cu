@@ -1,4 +1,4 @@
-# Yêu cầu bản đầu (MVP): Cùng Mái — quản lý chung cư cho nhiều tòa nhà
+# Yêu cầu bản đầu (MVP): Chung Nhà — quản lý chung cư cho nhiều tòa nhà
 
 Đây là phần mềm bán cho nhiều tòa nhà: một hệ thống phục vụ nhiều công ty quản lý, dữ liệu của mỗi bên tách riêng. Có 3 phần: **web cho ban quản lý**, **app cho cư dân** (Android/iOS) và **trang quản trị sản phẩm** (dành cho Hoon).
 
@@ -73,13 +73,13 @@ Màn hình mẫu bấm thử được: https://chungcu.tanninh.id.vn
 
 ### 3.2 Hóa đơn
 - **Phát hành hóa đơn tháng**: hệ thống tự tính phí quản lý (diện tích × đơn giá), phí gửi xe (theo danh sách xe đang gửi), tiền nước (theo chỉ số nhập Excel).
-- Mỗi hóa đơn có mã QR theo **chuẩn VietQR (NAPAS/EMVCo)**. Quét bằng app ngân hàng bất kỳ là điền sẵn số tài khoản, số tiền và nội dung `CM <mã căn> T<tháng>`.
+- Mỗi hóa đơn có mã QR theo **chuẩn VietQR (NAPAS/EMVCo)**. Quét bằng app ngân hàng bất kỳ là điền sẵn số tài khoản, số tiền và nội dung `CN <mã căn> T<tháng>`.
 - Trạng thái: Chưa thu / Quá hạn / Đã thu (ghi lúc nào và thu bằng cách nào).
 - Thu tiền mặt: kế toán ghi nhận tay. Nhắc phí qua Zalo cho từng căn hoặc tất cả căn chưa đóng. In/xuất PDF.
 
 ### 3.3 Đối soát ngân hàng tự động
 - Nối tài khoản BQL với dịch vụ báo biến động số dư (**SePay** hoặc Casso). Dịch vụ gọi webhook về hệ thống khi có tiền vào.
-- Hệ thống đọc nội dung chuyển khoản, nếu có `CM <mã căn> T<tháng>` và đúng số tiền thì tự đánh dấu đã thu và báo cư dân qua app/Zalo.
+- Hệ thống đọc nội dung chuyển khoản, nếu có `CN <mã căn> T<tháng>` và đúng số tiền thì tự đánh dấu đã thu và báo cư dân qua app/Zalo.
 - Giao dịch không tự khớp được (ghi sai nội dung) nằm trong danh sách **Cần gán tay**. Hệ thống gợi ý hóa đơn khớp số tiền hoặc khớp mã căn trong nội dung, kế toán bấm Gán. Số tiền lệch thì phải xác nhận.
 - Webhook phải kiểm tra chữ ký và không ghi trùng một giao dịch hai lần (idempotent).
 
@@ -90,7 +90,7 @@ Màn hình mẫu bấm thử được: https://chungcu.tanninh.id.vn
 
 ### 4.1 Zalo
 - Mặc định gửi OTP qua **Zalo ZNS**, cư dân chọn được SMS. Nhắc phí, nhắc hết hạn hợp đồng, thông báo duyệt yêu cầu đều gửi qua ZNS.
-- Cần: Zalo Official Account (của từng khách hàng hoặc của Cùng Mái), mẫu tin ZNS được Zalo duyệt. Phí tính theo tin.
+- Cần: Zalo Official Account (của từng khách hàng hoặc của Chung Nhà), mẫu tin ZNS được Zalo duyệt. Phí tính theo tin.
 
 ### 4.2 Khách ra vào
 - Cư dân tạo mã cho khách: tên khách, loại (Khách / Giao hàng / Thợ sửa chữa), hiệu lực (2 giờ / hết hôm nay / 3 ngày). App sinh mã QR + mã 5 ký tự, gửi qua Zalo.

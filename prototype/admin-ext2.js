@@ -57,7 +57,7 @@ EXT_VIEWS.reconcile = function () {
     refreshBadges();
     const auto = NC.invoices.filter((i) => i.via && i.via.includes('tự khớp')).sort((a, b) => b.paidAt.localeCompare(a.paidAt)).slice(0, 8);
     const open = NC.invoices.filter((i) => i.status !== 'paid');
-    $('#view').innerHTML = `<div class="alert green"><span class="grow"><b>Cách hoạt động:</b> tài khoản ngân hàng của BQL được nối với dịch vụ báo biến động số dư (SePay/Casso). Có tiền vào, hệ thống đọc nội dung chuyển khoản (ví dụ <b class="num">CM A1205 T11</b>) và số tiền, khớp đúng hóa đơn là tự đánh dấu đã thu và báo cho cư dân. Giao dịch ghi sai nội dung sẽ nằm ở danh sách dưới để kế toán gán tay.</span>
+    $('#view').innerHTML = `<div class="alert green"><span class="grow"><b>Cách hoạt động:</b> tài khoản ngân hàng của BQL được nối với dịch vụ báo biến động số dư (SePay/Casso). Có tiền vào, hệ thống đọc nội dung chuyển khoản (ví dụ <b class="num">CN A1205 T11</b>) và số tiền, khớp đúng hóa đơn là tự đánh dấu đã thu và báo cho cư dân. Giao dịch ghi sai nội dung sẽ nằm ở danh sách dưới để kế toán gán tay.</span>
       <button class="btn rw demo-ctl" id="bSim">Thử: 1 cư dân chuyển khoản</button></div>
       <div class="two-col"><div class="panel"><h3>Cần gán tay (${NC.unmatched.length})</h3>${NC.unmatched.map((t, k) => `<div class="req" style="grid-template-columns:1fr auto"><div><b class="num">${money(t.amount)}</b> từ ${esc(t.from)}<small>“${esc(t.memo)}” · ${t.at}</small>
           <select class="input rw" data-k="${k}" style="margin-top:8px;width:100%"><option value="">Chọn hóa đơn để gán…</option>${open.map((i) => `<option value="${i.no}" ${Math.abs(i.total - t.amount) < 1 || t.memo.toLowerCase().includes(i.unit.replace(/[-.]/g, '').toLowerCase()) ? 'selected' : ''}>${i.unit} · ${money(i.total)}${Math.abs(i.total - t.amount) < 1 ? ' — khớp số tiền' : ''}</option>`).join('')}</select></div>
@@ -91,7 +91,7 @@ EXT_VIEWS.fees = function () {
       <div style="display:flex;gap:12px;align-items:center"><div class="qr" id="qrPrev" style="width:120px"></div><small class="muted">Mã QR thử 10.000 đ. Quét bằng app ngân hàng để kiểm tra đúng tài khoản trước khi phát hành.</small></div>
       <div class="kv"><span>Báo biến động</span><b style="color:var(--owner)">● Đã kết nối SePay</b></div></div></div></div>`;
   $('#bk').value = B.bin;
-  const prev = () => { $('#qrPrev').innerHTML = NCU.qrSvg(NCU.vietqrPayload({ bin: $('#bk').value, account: $('#ba').value, amount: 10000, info: 'CM TEST' })); };
+  const prev = () => { $('#qrPrev').innerHTML = NCU.qrSvg(NCU.vietqrPayload({ bin: $('#bk').value, account: $('#ba').value, amount: 10000, info: 'CN TEST' })); };
   $('#bk').onchange = prev; $('#ba').oninput = prev; prev();
   document.querySelector('[data-f="mgmtPerM2"]').oninput = (e) => ($('#exM').textContent = money(70 * (+e.target.value || 0)));
   const sv = $('#bSaveFee'); if (sv) sv.onclick = () => { document.querySelectorAll('[data-f]').forEach((i) => (F[i.dataset.f] = +i.value || 0)); B.bin = $('#bk').value; B.account = $('#ba').value; B.bankName = $('#bk').selectedOptions[0].text; logAudit('Cập nhật biểu phí và tài khoản nhận tiền'); toast('Đã lưu, áp dụng từ kỳ sau'); };

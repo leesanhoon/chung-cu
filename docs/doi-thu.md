@@ -1,8 +1,8 @@
-# Cùng Mái — So sánh đối thủ
+# Chung Nhà — So sánh đối thủ
 
 Ngày tra cứu: 03/12/2026. Mọi con số giá lấy từ trang công khai của từng bên, đánh số [n] theo mục 5 "Nguồn". Chỗ nào ghi "chưa xác minh" là chưa tìm được nguồn đáng tin hoặc các nguồn mâu thuẫn nhau. Phần nhận xét, khuyến nghị là ý kiến của mình, không phải dữ kiện.
 
-Lưu ý quan trọng: Cùng Mái hiện mới là bản demo bấm thử, chưa có backend. Mọi so sánh tính năng dưới đây là "kế hoạch của mình" đặt cạnh "cái họ đang bán".
+Lưu ý quan trọng: Chung Nhà hiện mới là bản demo bấm thử, chưa có backend. Mọi so sánh tính năng dưới đây là "kế hoạch của mình" đặt cạnh "cái họ đang bán".
 
 ---
 
@@ -104,7 +104,7 @@ Lưu ý quan trọng: Cùng Mái hiện mới là bản demo bấm thử, chưa 
 - Ưu điểm: miễn phí, ai cũng biết dùng, linh hoạt; IBOS cũng thừa nhận Excel hợp với khởi tạo danh mục và báo cáo nhỏ [22].
 - Nhược điểm được nêu: một căn có nhiều mã/nhiều phiên bản tệp, công thức bị sửa mà khó truy vết, giao dịch và công nợ không được đối chiếu cùng kỳ, phản ánh trôi trong nhóm chat [22][23]; dữ liệu không tập trung, khó truy lịch sử [21].
 - Góc dữ liệu cá nhân (nhận xét của mình): danh sách cư dân, số CCCD trong file Excel gửi qua Zalo là rủi ro khi Luật BVDLCN có hiệu lực 1/1/2026 (mốc hiệu lực lấy từ tài liệu sản phẩm, mình chưa tra lại văn bản luật trong lần này).
-- Đây là "đối thủ" lớn nhất của mình về số lượng: khách không so Cùng Mái với IBOS, mà so với "không trả đồng nào".
+- Đây là "đối thủ" lớn nhất của mình về số lượng: khách không so Chung Nhà với IBOS, mà so với "không trả đồng nào".
 
 ---
 
@@ -120,7 +120,7 @@ Lưu ý quan trọng: Cùng Mái hiện mới là bản demo bấm thử, chưa 
 
 - Nói: tự tạo hóa đơn tháng, mỗi hóa đơn một mã VietQR, tiền vào tài khoản là tự gạch nợ; cư dân xem hóa đơn trên app; phản ánh có người nhận và trạng thái; dữ liệu CCCD được che và có nhật ký ai xem.
 - Nói: 60 ngày dùng thử cho tòa đến 500 căn, nhập dữ liệu từ danh sách sẵn có.
-- Không nói: "làm vậy là vi phạm luật" để dọa khách. Chỉ nói Cùng Mái có công cụ hỗ trợ tuân thủ, không thay tư vấn pháp lý.
+- Không nói: "làm vậy là vi phạm luật" để dọa khách. Chỉ nói Chung Nhà có công cụ hỗ trợ tuân thủ, không thay tư vấn pháp lý.
 
 ### Khi so với IBOS
 
@@ -130,7 +130,7 @@ Lưu ý quan trọng: Cùng Mái hiện mới là bản demo bấm thử, chưa 
 
 ### Khi so với PiHome
 
-- Nói: PiHome công bố gạch nợ tự động ở gói Tiêu chuẩn 20.000 đ/căn, sàn 2 triệu/dự án [6]; với tòa 200–500 căn, Cùng Mái rẻ hơn rõ rệt.
+- Nói: PiHome công bố gạch nợ tự động ở gói Tiêu chuẩn 20.000 đ/căn, sàn 2 triệu/dự án [6]; với tòa 200–500 căn, Chung Nhà rẻ hơn rõ rệt.
 - Thừa nhận: PiHome có quy mô lớn hơn nhiều (125+ tòa) [13], có bảo trì tài sản, kho, bãi xe, hóa đơn điện tử, kết nối trực tiếp ngân hàng [5][6].
 - Không nói: "PiHome đắt" một cách chung chung — họ có hai bảng giá khác nhau [6][14], hãy dẫn đúng trang.
 
@@ -148,12 +148,12 @@ Lưu ý quan trọng: Cùng Mái hiện mới là bản demo bấm thử, chưa 
 
 ### Khi so với neoHome
 
-- Nói: neoHome là hệ sinh thái rộng (bảo vệ, vệ sinh, khu công nghiệp, IoT) [9]; Cùng Mái chỉ tập trung chung cư cư dân, gọn hơn.
+- Nói: neoHome là hệ sinh thái rộng (bảo vệ, vệ sinh, khu công nghiệp, IoT) [9]; Chung Nhà chỉ tập trung chung cư cư dân, gọn hơn.
 - Không nói: "neoHome không có nhắc hạn hợp đồng / gạch nợ" — họ có [16].
 
 ### Khi so với Resident.vn hoặc Hausive
 
-- Nói: hai bên này làm cho chủ nhà cho thuê, nhà trọ, căn hộ dịch vụ [7][18]; Cùng Mái làm cho ban quản lý chung cư nhiều chủ sở hữu, có vai trò ban quản trị chỉ xem.
+- Nói: hai bên này làm cho chủ nhà cho thuê, nhà trọ, căn hộ dịch vụ [7][18]; Chung Nhà làm cho ban quản lý chung cư nhiều chủ sở hữu, có vai trò ban quản trị chỉ xem.
 - Nếu khách thật ra là chủ chung cư mini cho thuê: thành thật nói Resident/Hausive có thể hợp hơn (hợp đồng thuê, tính tiền theo ngày, kiểm tra nhận/trả phòng) [7][18].
 
 ### Danh sách KHÔNG được nói
@@ -172,7 +172,7 @@ Lưu ý quan trọng: Cùng Mái hiện mới là bản demo bấm thử, chưa 
 
 ### Bảng so (dạng danh sách) — đơn giá theo căn/tháng đã công bố
 
-- Cùng Mái (kế hoạch): Chuẩn 3.000 đ; Nâng cao 5.000 đ; Zalo tính riêng; thử 60 ngày, không phí triển khai.
+- Chung Nhà (kế hoạch): Chuẩn 3.000 đ; Nâng cao 5.000 đ; Zalo tính riêng; thử 60 ngày, không phí triển khai.
 - IBOS: 5.000 / 6.500 / 8.000 đ + phí triển khai 3 / 5 / 8 triệu một lần [4].
 - PiHome: 10.000 / 20.000 / 40.000 đ, sàn 1 / 2 / 3 triệu mỗi dự án mỗi tháng [6]; hoặc 12.000 / 20.000 đ theo trang khác [14].
 - Resident (mô hình cho thuê): 7.900 đ (200–500 căn), 6.900 đ, 5.900 đ [7].
@@ -183,7 +183,7 @@ Lưu ý quan trọng: Cùng Mái hiện mới là bản demo bấm thử, chưa 
 
 ### Ví dụ một tòa 300 căn, chỉ tính phí phần mềm hằng tháng (mình tự tính từ giá công bố)
 
-- Cùng Mái Chuẩn: 900.000 đ; Nâng cao: 1.500.000 đ.
+- Chung Nhà Chuẩn: 900.000 đ; Nâng cao: 1.500.000 đ.
 - IBOS Core: 1.500.000 đ, cộng 3.000.000 đ triển khai lần đầu [4].
 - PiHome Cơ bản: 3.000.000 đ; Tiêu chuẩn (có gạch nợ tự động): 6.000.000 đ [6].
 - Resident Chuyên nghiệp: 2.370.000 đ [7] (khác mô hình, chỉ để tham khảo).

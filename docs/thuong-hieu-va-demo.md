@@ -1,8 +1,8 @@
-# Cùng Mái — thương hiệu & kịch bản demo
+# Chung Nhà — thương hiệu & kịch bản demo
 
 ## Tên và logo
-- **Tên: Cùng Mái.** Lấy từ "chung một mái nhà": cư dân và ban quản lý cùng chăm lo một tòa nhà. Tên ngắn, dễ nhớ, dễ đọc, không đụng tên đối thủ trong ngành (đã tìm trên web ngày 03/12/2026).
-- **Logo** (`prototype/brand/mark.svg`): hai mái nhà nối liền thành chữ **M**, cửa màu vàng ấm ở giữa. Nền xanh lá #1f6b55.
+- **Tên: Chung Nhà.** Lấy từ "chung một mái nhà": ai sống trong tòa cũng có phần chăm lo. Tên ngắn, dễ nói, ai nghe cũng hiểu là chuyện nhà chung cư. Ngày 03/12/2026 đã tìm trên web, chưa thấy phần mềm quản lý chung cư nào trùng tên (Hoon chọn tên này thay cho "Cùng Mái").
+- **Logo** (`prototype/brand/mark.svg`): một mái nhà chung che hai cửa: cửa trắng và cửa vàng là hai gia đình, hai bên của tòa nhà (cư dân và ban quản lý) cùng ở dưới một mái. Nền xanh lá #1f6b55.
 - Bản một màu dùng khi in, khắc dấu: `brand/mark-mono.svg`.
 - Màu chính:
   - Xanh lá #1f6b55
@@ -12,8 +12,8 @@
 - Font: Be Vietnam Pro.
 - **Việc cần làm trước khi dùng tên chính thức:**
   - Tra cứu nhãn hiệu tại Cục Sở hữu trí tuệ (iplib.ipvietnam.gov.vn), nhóm 9 và 42.
-  - Mua tên miền. `cungmai.vn` và `cungmai.app` có vẻ còn trống, vì khi kiểm DNS ngày 03/12/2026 chưa thấy máy chủ tên nào trả lời. Cần kiểm lại ở nhà đăng ký trước khi mua.
-  - Đăng ký Zalo Official Account mang tên Cùng Mái.
+  - Mua tên miền. `chungnha.app` và `chungnha.com.vn` có vẻ còn trống, vì khi kiểm DNS ngày 03/12/2026 chưa thấy máy chủ tên nào trả lời. `chungnha.vn` đã có người dùng. Cần kiểm lại ở nhà đăng ký trước khi mua.
+  - Đăng ký Zalo Official Account mang tên Chung Nhà.
 
 ## Đường dẫn demo
 - Trang giới thiệu + bảng giá: https://chungcu.tanninh.id.vn
