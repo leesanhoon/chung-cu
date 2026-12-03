@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NhàChung — Quản trị sản phẩm</title>
+<link rel="stylesheet" href="base.css?v=1796310624">
+<style>
+  body { max-width: 1180px; margin: 0 auto; padding: 32px 28px; }
+  header { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+  header h1 { font-size: 22px; margin-right: auto; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px; }
+  .kpi { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }
+  .kpi small { color: var(--muted); } .kpi b { display: block; font-size: 22px; font-weight: 600; margin-top: 4px; }
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+  .plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 18px; }
+  .plan { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; font-size: 13px; line-height: 1.7; }
+  .plan b { font-size: 16px; display: block; } .plan .p { font-size: 20px; font-weight: 600; color: var(--accent); }
+</style>
+</head>
+<body>
+<header><h1>Quản trị sản phẩm NhàChung</h1><span class="muted">Chỉ dành cho chủ sản phẩm</span><button class="btn primary" id="bNew">+ Thêm khách hàng</button></header>
+<div class="kpis" id="kpis"></div>
+<div class="panel"><table class="grid"><thead><tr><th>Khách hàng</th><th>Dự án</th><th style="text-align:right">Số căn</th><th>Gói</th><th style="text-align:right">Tiền/tháng</th><th>Hết hạn</th><th>Trạng thái</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="plans">
+  <div class="plan"><b>Dùng thử</b><span class="p">0 đ</span><br>60 ngày, đầy đủ tính năng, tối đa 500 căn. Hết hạn thì chỉ xem, không sửa được.</div>
+  <div class="plan"><b>Chuẩn</b><span class="p">3.000 đ/căn/tháng</span><br>Quản lý căn hộ & cư dân, thu phí + VietQR + tự đối soát, app cư dân, khách ra vào.</div>
+  <div class="plan"><b>Nâng cao</b><span class="p">5.000 đ/căn/tháng</span><br>Thêm Zalo ZNS (tính riêng theo tin), nhiều dự án, báo cáo cho Ban quản trị, hỗ trợ ưu tiên.</div>
+</div>
+<div class="toast" id="toast"></div>
+<script src="util.js?v=1796310624"></script>
+<script src="data.js?v=1796310624"></script>
+<script>
+const $ = (s) => document.querySelector(s);
+const toast = (m) => { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2200); };
+const T = NC.tenants;
+const dl = (d) => Math.round((new Date(d) - NC.today) / 864e5);
+function draw() {
+  const active = T.filter((t) => t.status !== 'Quá hạn');
+  const mrr = T.filter((t) => t.status === 'Đang dùng').reduce((s, t) => s + t.units * t.perUnit, 0);
+  $('#kpis').innerHTML = `<div class="kpi"><small>Khách hàng</small><b>${T.length}</b><small>${active.length} đang hoạt động</small></div>
+    <div class="kpi"><small>Tổng số căn đang quản lý</small><b class="num">${T.reduce((s, t) => s + t.units, 0).toLocaleString('vi-VN')}</b></div>
+    <div class="kpi"><small>Doanh thu định kỳ/tháng</small><b class="num">${NCU.money(mrr)}</b></div>
+    <div class="kpi"><small>Cần xử lý</small><b>${T.filter((t) => dl(t.until) <= 30).length}</b><small>sắp hết hạn hoặc quá hạn</small></div>`;
+  $('#rows').innerHTML = T.map((t, k) => { const d = dl(t.until); return `<tr><td><b>${t.name}</b></td><td>${t.projects}</td><td class="num" style="text-align:right">${t.units.toLocaleString('vi-VN')}</td><td>${t.plan}</td><td class="num" style="text-align:right">${NCU.money(t.units * t.perUnit)}</td>
+    <td class="num">${t.until.split('-').reverse().join('/')}${d < 0 ? ` <span class="chip warn">quá ${-d} ngày</span>` : d <= 30 ? ` <span class="chip rent">còn ${d} ngày</span>` : ''}</td>
+    <td><span class="chip ${t.status === 'Đang dùng' ? 'owner' : t.status === 'Dùng thử' ? 'rent' : t.status === 'Đã khóa' ? 'plain' : 'warn'}">${t.status}</span></td>
+    <td style="text-align:right;white-space:nowrap"><button class="btn sm" data-ext="${k}">Gia hạn</button> <button class="btn sm" data-lock="${k}">${t.status === 'Đã khóa' ? 'Mở khóa' : 'Khóa'}</button></td></tr>`; }).join('');
+  document.querySelectorAll('[data-ext]').forEach((b) => b.onclick = () => { const t = T[+b.dataset.ext]; const m = prompt(`Gia hạn ${t.name} thêm bao nhiêu tháng?`, '12'); if (!m) return; const d = new Date(Math.max(new Date(t.until), NC.today)); d.setMonth(d.getMonth() + +m); t.until = d.toISOString().slice(0, 10); if (t.status !== 'Đã khóa') { t.status = 'Đang dùng'; if (t.plan === 'Dùng thử') { t.plan = 'Chuẩn'; t.perUnit = 3000; } } toast('Đã gia hạn ' + t.name); draw(); });
+  document.querySelectorAll('[data-lock]').forEach((b) => b.onclick = () => { const t = T[+b.dataset.lock]; if (t.status === 'Đã khóa') { t.status = dl(t.until) < 0 ? 'Quá hạn' : 'Đang dùng'; } else { if (!confirm(`Khóa ${t.name}? Ban quản lý và cư dân chỉ còn xem được dữ liệu, không thao tác được.`)) return; t.status = 'Đã khóa'; } toast(t.name + ': ' + t.status); draw(); });
+}
+$('#bNew').onclick = () => { const n = prompt('Tên công ty / ban quản lý:'); if (!n) return; const d = new Date(NC.today); d.setDate(d.getDate() + 60); T.push({ name: n, projects: 0, units: 0, plan: 'Dùng thử', perUnit: 0, until: d.toISOString().slice(0, 10), status: 'Dùng thử' }); toast('Đã tạo, gửi email mời quản trị đầu tiên'); draw(); };
+draw();
+</script>
+</body>
+</html>

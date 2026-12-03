@@ -79,7 +79,76 @@
   demo.status = 'owner';
   pending.forEach((p) => { const u = units.find((x) => x.code === p.unit); p.by = u && u.members.length ? residents.find((r) => r.id === u.members[0]).name : 'Cư dân'; });
 
-  window.NC = { towers, units, residents, vehicles, cards, history, pending,
+  /* ---- Bổ sung: CCCD, hợp đồng thuê, giấy tờ, phí, khách, Ban quản trị ---- */
+  const provinces = ['079', '001', '048', '075', '092'];
+  residents.forEach((r) => {
+    r.cccd = pick(provinces) + (rnd() < 0.5 ? '0' : '1') + String(Math.floor(rnd() * 1e8)).padStart(8, '0');
+    r.dob = `${1955 + Math.floor(rnd() * 50)}-${String(1 + Math.floor(rnd() * 12)).padStart(2, '0')}-${String(1 + Math.floor(rnd() * 27)).padStart(2, '0')}`;
+    r.consent = r.app ? '2026-0' + (1 + Math.floor(rnd() * 9)) + '-1' + Math.floor(rnd() * 9) : null;
+  });
+
+  // Hợp đồng thuê cho mọi căn "Cho thuê"; vài căn sắp hết hạn để minh họa nhắc nhở
+  const today = new Date('2026-12-03');
+  const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x.toISOString().slice(0, 10); };
+  const leases = [];
+  units.filter((u) => u.status === 'rent').forEach((u, i) => {
+    const end = i < 5 ? addDays(today, [6, 13, 21, 27, 29][i]) : i < 7 ? addDays(today, -[3, 10][i - 5]) : addDays(today, 40 + Math.floor(rnd() * 300));
+    const start = addDays(end, -365);
+    const ownerName = name();
+    leases.push({ unit: u.code, tenant: residents.find((r) => r.id === u.members[0]).name, landlord: ownerName, landlordPhone: phone(), start, end, rent: (8 + Math.floor(rnd() * 12)) * 1e6 });
+  });
+
+  const docs = {
+    'A-12.05': [
+      { name: 'Biên bản bàn giao căn hộ.pdf', kind: 'Bàn giao', size: '1,2 MB', at: '2024-06-15' },
+      { name: 'Giấy đăng ký xe 51G-382.19.jpg', kind: 'Xe', size: '640 KB', at: '2024-07-02' },
+    ],
+  };
+
+  // Biểu phí của dự án
+  const fees = { mgmtPerM2: 16500, car: 1200000, moto: 120000, bike: 30000, water: 15929, elecFlat: false };
+  const bank = { bin: '970436', bankName: 'Vietcombank', account: '1023456789', holder: 'CONG TY QL SUNRISE' };
+
+  // Hóa đơn tháng 11/2026 cho mọi căn có người
+  const invoices = [];
+  units.filter((u) => u.status !== 'empty').forEach((u) => {
+    const v = vehicles.filter((x) => x.unit === u.code);
+    const water = 6 + Math.floor(rnd() * 20);
+    const lines = [
+      { k: `Phí quản lý (${u.area} m² × ${fees.mgmtPerM2.toLocaleString('vi-VN')})`, amt: u.area * fees.mgmtPerM2 },
+      ...v.map((x) => ({ k: `Gửi ${x.kind.toLowerCase()} ${x.plate}`, amt: x.kind === 'Ô tô' ? fees.car : fees.moto })),
+      { k: `Nước (${water} m³)`, amt: water * fees.water },
+    ];
+    const total = lines.reduce((s, l) => s + l.amt, 0);
+    const r = rnd();
+    const st = u.code === 'A-12.05' ? 'unpaid' : r < 0.62 ? 'paid' : r < 0.9 ? 'unpaid' : 'overdue';
+    invoices.push({ no: `HD2611-${u.code.replace(/[-.]/g, '')}`, unit: u.code, period: '11/2026', due: '2026-12-10', lines, total, status: st,
+      paidAt: st === 'paid' ? `2026-12-0${1 + Math.floor(rnd() * 3)} ${String(8 + Math.floor(rnd() * 12)).padStart(2, '0')}:${String(Math.floor(rnd() * 60)).padStart(2, '0')}` : null,
+      via: st === 'paid' ? (rnd() < 0.85 ? 'Chuyển khoản (tự khớp)' : 'Tiền mặt') : null,
+      memo: `NC ${u.code.replace(/[-.]/g, '')} T11` });
+  });
+
+  // Giao dịch ngân hàng chưa khớp được (sai nội dung)
+  const openInv = invoices.filter((i) => i.status === 'overdue');
+  const unmatched = [
+    { at: '2026-12-02 19:44', amount: openInv[0].total, memo: `chuyen tien phi nha thang 11 can ${openInv[0].unit.replace(/[-.]/g, '').toLowerCase()}`, from: 'NGUYEN THI HOA' },
+    { at: '2026-12-03 07:12', amount: 2350000, memo: 'CK phi', from: 'TRAN VAN BINH' },
+  ];
+
+  const visitors = [
+    { name: 'Shipper Grab', unit: 'A-12.05', when: 'Hôm nay 11:00–12:00', kind: 'Giao hàng', status: 'Đã vào', code: 'K8F2Q' },
+    { name: 'Lê Hoàng Phúc', unit: 'B-03.02', when: 'Hôm nay 14:00–18:00', kind: 'Khách', status: 'Chờ đến', code: 'P3M9X' },
+    { name: 'Thợ sửa máy lạnh Điện Lạnh 24h', unit: 'A-07.06', when: 'Hôm nay 09:00–11:00', kind: 'Thợ', status: 'Đã ra', code: 'Z7T1C' },
+  ];
+
+  const tenants = [
+    { name: 'Công ty QL Sunrise', projects: 1, units: units.length, plan: 'Chuẩn', perUnit: 3000, until: '2027-06-30', status: 'Đang dùng' },
+    { name: 'BQL Chung cư Hoàng Anh Gia Lai', projects: 2, units: 1240, plan: 'Chuẩn', perUnit: 3000, until: '2026-12-20', status: 'Đang dùng' },
+    { name: 'Cty CP DV BĐS Phú Mỹ', projects: 1, units: 412, plan: 'Dùng thử', perUnit: 0, until: '2026-12-31', status: 'Dùng thử' },
+    { name: 'BQL The Park Residence', projects: 1, units: 600, plan: 'Chuẩn', perUnit: 3000, until: '2026-11-30', status: 'Quá hạn' },
+  ];
+
+  window.NC = { towers, units, residents, vehicles, cards, history, pending, leases, docs, fees, bank, invoices, unmatched, visitors, tenants, today,
     byId: (id) => residents.find((r) => r.id === id),
     unit: (code) => units.find((u) => u.code === code),
     statusLabel: { empty: 'Trống', owner: 'Chủ ở', rent: 'Cho thuê' },

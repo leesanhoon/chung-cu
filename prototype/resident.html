@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NhàChung — App cư dân</title>
-<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="base.css?v=1796310624">
 <style>
   body { min-height: 100vh; display: grid; place-items: center; padding: 24px; background: #e9e7e1; }
   .stage { display: flex; gap: 40px; align-items: flex-start; }
@@ -75,16 +75,32 @@
       <div style="width:52px;height:52px;border-radius:14px;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:700;font-size:22px">N</div>
       <div><div class="big">Chào cư dân</div><p class="muted" style="margin:6px 0 0">Đăng nhập bằng số điện thoại đã đăng ký với ban quản lý tòa nhà.</p></div>
       <label class="field">Số điện thoại<input class="input" id="ph" inputmode="tel" value="0908 123 456"></label>
+      <div class="field" style="display:grid;gap:8px;font-weight:500;font-size:13px">Nhận mã qua<div class="seg" id="otpVia"><button class="on">Zalo</button><button>Tin nhắn SMS</button></div></div>
       <button class="btn primary wide" id="bSend">Nhận mã OTP</button>
       <p class="muted" style="font-size:12px">Chưa đăng ký? Liên hệ lễ tân hoặc nhờ chủ hộ mời bạn qua app.</p>
     </div></section>
 
     <section class="scr" id="s-otp"><div class="pad" style="padding-top:30px;display:grid;gap:18px">
       <button class="back" data-go="login">‹ Đổi số</button>
-      <div><div class="big">Nhập mã OTP</div><p class="muted" style="margin:6px 0 0">Mã 6 số đã gửi tới <b id="phShow"></b></p></div>
-      <div class="otp">${'<input maxlength="1" inputmode="numeric">'.repeat(6)}</div>
+      <div><div class="big">Nhập mã OTP</div><p class="muted" style="margin:6px 0 0">Mã 6 số đã gửi qua <b id="viaShow">Zalo</b> tới <b id="phShow"></b></p></div>
+      <div class="otp"></div>
       <button class="btn primary wide" id="bVerify">Xác nhận</button>
       <p class="muted" style="font-size:12px">Bản mẫu: nhập 6 số bất kỳ.</p>
+    </div></section>
+
+    <!-- Đồng ý điều khoản dữ liệu cá nhân (lần đầu) -->
+    <section class="scr" id="s-consent"><div class="pad" style="padding-top:24px;display:grid;gap:14px">
+      <div class="big">Dữ liệu của bạn</div>
+      <p class="muted" style="margin:0">Theo Luật Bảo vệ dữ liệu cá nhân, ban quản lý cần bạn đồng ý trước khi dùng thông tin sau:</p>
+      <div class="card" style="font-size:14px;line-height:1.6">
+        <b>Thu thập:</b> họ tên, số điện thoại, số CCCD, ngày sinh, biển số xe.<br>
+        <b>Mục đích:</b> quản lý cư trú, cấp thẻ ra vào và vé xe, thu phí, khai báo tạm trú khi pháp luật yêu cầu.<br>
+        <b>Ai được xem:</b> ban quản lý tòa nhà. Số CCCD bị che, chỉ quản trị xem đủ và mọi lần xem đều được ghi lại.<br>
+        <b>Quyền của bạn:</b> xem, sửa, rút lại đồng ý hoặc yêu cầu xóa dữ liệu bất cứ lúc nào trong mục Tài khoản.
+      </div>
+      <label style="display:flex;gap:10px;align-items:flex-start;font-size:14px"><input type="checkbox" id="cOk1" style="margin-top:3px"> Tôi đồng ý cho ban quản lý xử lý dữ liệu cá nhân như trên (bắt buộc để dùng app)</label>
+      <label style="display:flex;gap:10px;align-items:flex-start;font-size:14px"><input type="checkbox" id="cOk2" style="margin-top:3px"> Nhận thông báo phí và tin tòa nhà qua Zalo (không bắt buộc)</label>
+      <button class="btn primary wide" id="bConsent" disabled>Đồng ý và tiếp tục</button>
     </div></section>
 
     <!-- Trang chủ -->
@@ -95,8 +111,11 @@
         <div class="card"><div class="facts4"><div>Loại căn<b id="hType"></b></div><div>Diện tích<b id="hArea"></b></div><div>Tầng<b id="hFloor"></b></div></div></div>
         <div class="card"><h3>Người trong hộ <a href="#" data-go="family">Quản lý ›</a></h3><div id="hMembers"></div></div>
         <div class="card"><h3>Xe & thẻ <a href="#" data-go="veh">Xem ›</a></h3><div id="hVeh" style="font-size:14px"></div></div>
+        <div class="card" id="hBill" style="cursor:pointer"></div>
+        <div id="hLease"></div>
+        <button class="btn wide" style="margin-top:12px" data-go="guest">＋ Tạo mã cho khách / shipper</button>
         <h3 style="font-size:13px;color:var(--muted);font-weight:500;margin:18px 0 8px">Sắp có</h3>
-        <div class="soon"><div><b>Hóa đơn & phí</b>Xem và thanh toán phí</div><div><b>Báo sự cố</b>Gửi kèm ảnh, theo dõi xử lý</div><div><b>Thông báo</b>Tin từ ban quản lý</div><div><b>Đặt tiện ích</b>BBQ, sân tennis…</div></div>
+        <div class="soon"><div><b>Báo sự cố</b>Gửi kèm ảnh, theo dõi xử lý</div><div><b>Đặt tiện ích</b>BBQ, sân tennis…</div></div>
       </div>
     </section>
 
@@ -128,11 +147,42 @@
       <button class="btn wide" style="margin-top:16px" id="bAddVeh">Đề nghị thêm xe</button>
     </div></section>
 
+    <!-- Phí -->
+    <section class="scr" id="s-bill"><div class="pad">
+      <div class="big" style="margin:10px 0 14px">Phí & hóa đơn</div>
+      <div class="card" id="bCur"></div>
+      <div class="card"><h3>Đã đóng</h3><div id="bHist"></div></div>
+    </div></section>
+
+    <!-- Khách -->
+    <section class="scr" id="s-guest"><div class="pad" style="display:grid;gap:14px">
+      <button class="back" data-go="home">‹ Trang chủ</button>
+      <div class="big">Mã vào cửa cho khách</div>
+      <div id="gForm" style="display:grid;gap:14px">
+        <label class="field">Tên khách<input class="input" id="gName" placeholder="VD: Shipper Shopee, Anh Tuấn…"></label>
+        <div class="field" style="display:grid;gap:8px;font-weight:500;font-size:13px">Loại<div class="seg" id="gKind"><button class="on">Khách</button><button>Giao hàng</button><button>Thợ sửa chữa</button></div></div>
+        <div class="field" style="display:grid;gap:8px;font-weight:500;font-size:13px">Hiệu lực<div class="seg" id="gTime"><button class="on">2 giờ tới</button><button>Hết hôm nay</button><button>3 ngày</button></div></div>
+        <button class="btn primary wide" id="bGuest">Tạo mã</button>
+      </div>
+      <div id="gOut" hidden class="card" style="text-align:center"></div>
+    </div></section>
+
+    <!-- Dữ liệu của tôi -->
+    <section class="scr" id="s-data"><div class="pad">
+      <button class="back" data-go="me">‹ Tài khoản</button>
+      <div class="big" style="margin:4px 0 14px">Dữ liệu của tôi</div>
+      <div class="card" id="dInfo"></div>
+      <div class="card"><h3>Đồng ý xử lý dữ liệu</h3><div id="dConsent" style="font-size:14px"></div></div>
+      <button class="btn wide" style="margin-top:12px" id="bExport">Tải bản sao dữ liệu</button>
+      <button class="btn danger wide" style="margin-top:8px" id="bDelete">Yêu cầu xóa dữ liệu</button>
+    </div></section>
+
     <!-- Tài khoản -->
     <section class="scr" id="s-me"><div class="pad">
       <div class="big" style="margin:10px 0 14px">Tài khoản</div>
       <div class="card"><div class="mem"><div class="av" id="meAv"></div><div><b id="meName"></b><small id="mePhone"></small></div></div></div>
       <div class="card">
+        <div class="item" data-go="data" style="cursor:pointer"><span>Dữ liệu của tôi & quyền riêng tư</span><span class="muted">›</span></div>
         <div class="item"><span>Đề nghị sửa thông tin cá nhân</span><span class="muted">›</span></div>
         <div class="item"><span>Yêu cầu đã gửi</span><span class="muted" id="meReq">›</span></div>
         <div class="item"><span>Ngôn ngữ</span><span class="muted">Tiếng Việt ›</span></div>
@@ -142,6 +192,7 @@
 
     <nav class="tabbar hide" id="tabbar">
       <button data-tab="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></svg>Căn hộ</button>
+      <button data-tab="bill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Phí</button>
       <button data-tab="family"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.8a3.3 3.3 0 0 1 0 6.4M18 14.8c1.8.6 3 2.4 3.5 5.2"/></svg>Hộ gia đình</button>
       <button data-tab="me"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.2 4-6.5 8-6.5s7 2.3 8 6.5"/></svg>Tài khoản</button>
     </nav>
@@ -154,12 +205,14 @@
   <div class="note">
     <h1>App cư dân · bản mẫu</h1>
     <p>Đây là app dành cho cư dân, mô phỏng trên khung điện thoại. Bản thật sẽ là app Android/iOS.</p>
-    <ol><li>Bấm “Nhận mã OTP”, nhập 6 số bất kỳ</li><li>Bấm tên căn ở đầu trang để chuyển căn</li><li>Vào “Hộ gia đình” → Mời người nhà</li><li>Vào “Xe & thẻ” → Đề nghị thêm xe</li></ol>
+    <ol><li>Chọn nhận OTP qua Zalo, bấm “Nhận mã OTP”, nhập 6 số bất kỳ</li><li>Lần đầu: đọc và đồng ý điều khoản dữ liệu cá nhân</li><li>Tab “Phí”: quét mã VietQR bằng app ngân hàng thật để xem thông tin tự điền (đừng chuyển tiền); bấm “Giả lập đã chuyển khoản”</li><li>Trang chủ → “Tạo mã cho khách / shipper”</li><li>Bấm tên căn ở đầu trang để chuyển căn</li><li>Tài khoản → Dữ liệu của tôi → yêu cầu xóa</li></ol>
     <p>Mọi đề nghị từ app sẽ hiện ở mục <a href="admin.html#requests">Yêu cầu chờ duyệt</a> bên web ban quản lý.</p>
   </div>
 </div>
 
-<script src="data.js"></script>
+<script src="vendor/qrcode.js?v=1796310624"></script>
+<script src="util.js?v=1796310624"></script>
+<script src="data.js?v=1796310624"></script>
 <script>
 const $ = (s) => document.querySelector(s);
 document.querySelector('.otp').innerHTML = '<input maxlength="1" inputmode="numeric">'.repeat(6);
@@ -176,21 +229,30 @@ function show(id) {
   document.querySelectorAll('.scr').forEach((s) => s.classList.toggle('on', s.id === 's-' + id));
   const inApp = !['login', 'otp'].includes(id);
   $('#tabbar').classList.toggle('hide', !inApp);
-  const tab = { home: 'home', veh: 'home', family: 'family', invite: 'family', me: 'me' }[id];
+  $('#tabbar').classList.toggle('hide', !inApp || id === 'consent');
+  const tab = { home: 'home', veh: 'home', guest: 'home', bill: 'bill', family: 'family', invite: 'family', me: 'me', data: 'me' }[id];
   document.querySelectorAll('#tabbar button').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
   if (id === 'home') renderHome();
   if (id === 'family') renderFamily();
   if (id === 'veh') renderVeh();
   if (id === 'me') renderMe();
+  if (id === 'bill') renderBill();
+  if (id === 'data') renderData();
+  if (id === 'guest') { $('#gForm').hidden = false; $('#gOut').hidden = true; }
 }
 document.addEventListener('click', (e) => {
   const g = e.target.closest('[data-go]'); if (g) { e.preventDefault(); show(g.dataset.go); }
   const t = e.target.closest('[data-tab]'); if (t) show(t.dataset.tab);
 });
 
-$('#bSend').onclick = () => { const v = $('#ph').value.replace(/\s/g, ''); if (!/^0\d{9}$/.test(v)) return toast('Số điện thoại cần 10 số'); $('#phShow').textContent = $('#ph').value; show('otp'); setTimeout(() => document.querySelector('.otp input').focus(), 50); };
+$('#bSend').onclick = () => { const v = $('#ph').value.replace(/\s/g, ''); if (!/^0\d{9}$/.test(v)) return toast('Số điện thoại cần 10 số'); $('#phShow').textContent = $('#ph').value; $('#viaShow').textContent = document.querySelector('#otpVia .on').textContent; show('otp'); setTimeout(() => document.querySelector('.otp input').focus(), 50); };
 document.querySelector('.otp').addEventListener('input', (e) => { if (e.target.value && e.target.nextElementSibling) e.target.nextElementSibling.focus(); });
-$('#bVerify').onclick = () => { const code = [...document.querySelectorAll('.otp input')].map((i) => i.value).join(''); if (code.length < 6) return toast('Nhập đủ 6 số'); show('home'); };
+$('#bVerify').onclick = () => { const code = [...document.querySelectorAll('.otp input')].map((i) => i.value).join(''); if (code.length < 6) return toast('Nhập đủ 6 số'); show(consented ? 'home' : 'consent'); };
+let consented = false, zaloOptIn = false, delRequested = false;
+const segs = (sel) => document.querySelectorAll(sel + ' button').forEach((b) => b.onclick = () => document.querySelectorAll(sel + ' button').forEach((x) => x.classList.toggle('on', x === b)));
+['#otpVia', '#gKind', '#gTime'].forEach(segs);
+$('#cOk1').onchange = () => ($('#bConsent').disabled = !$('#cOk1').checked);
+$('#bConsent').onclick = () => { consented = new Date().toLocaleString('vi-VN'); zaloOptIn = $('#cOk2').checked; show('home'); };
 
 function renderHome() {
   const u = NC.unit(cur);
@@ -200,7 +262,44 @@ function renderHome() {
   $('#hMembers').innerHTML = mem.length ? mem.map((p) => `<div class="mem"><div class="av">${initials(p.name)}</div><div>${p.name}<small>${p.role}${p.relation ? ' · ' + p.relation : ''}</small></div></div>`).join('') : '<p class="muted">Căn đang cho thuê, bạn là chủ sở hữu.</p>';
   const v = NC.vehicles.filter((x) => x.unit === cur);
   $('#hVeh').innerHTML = `${v.length} xe · ${NC.cards.filter((c) => c.unit === cur).length} thẻ ra vào`;
+  const inv = NC.invoices.find((i) => i.unit === cur);
+  $('#hBill').innerHTML = inv ? `<h3>Phí tháng ${inv.period} <span>${inv.status === 'paid' ? '<span class="chip owner">Đã đóng</span>' : `<span class="chip rent">Hạn ${inv.due.split('-').reverse().slice(0, 2).join('/')}</span>`}</span></h3><div style="display:flex;justify-content:space-between;align-items:center"><b class="num" style="font-size:22px">${NCU.money(inv.total)}</b>${inv.status === 'paid' ? '' : '<span class="btn sm primary">Thanh toán</span>'}</div>` : '<h3>Phí</h3><p class="muted">Không có hóa đơn cho căn này.</p>';
+  $('#hBill').onclick = () => show('bill');
+  const l = NC.leases.find((x) => x.unit === cur);
+  $('#hLease').innerHTML = l ? `<div class="card"><h3>Hợp đồng cho thuê</h3><div style="font-size:14px">Người thuê: <b>${l.tenant}</b><br>Hết hạn: <b>${l.end.split('-').reverse().join('/')}</b></div></div>` : '';
 }
+
+function renderBill() {
+  const inv = NC.invoices.find((i) => i.unit === cur);
+  if (!inv) { $('#bCur').innerHTML = '<p class="muted">Không có hóa đơn.</p>'; $('#bHist').innerHTML = ''; return; }
+  const paid = inv.status === 'paid';
+  $('#bCur').innerHTML = `<h3>Tháng ${inv.period} · ${cur}${paid ? '<span class="chip owner">Đã đóng</span>' : ''}</h3>${inv.lines.map((l) => `<div class="item" style="padding:8px 0;font-size:13px"><span>${l.k}</span><span class="num">${NCU.money(l.amt)}</span></div>`).join('')}
+    <div class="item" style="font-weight:600;font-size:16px"><span>Tổng</span><span class="num">${NCU.money(inv.total)}</span></div>
+    ${paid ? `<p class="muted" style="font-size:13px">Đã nhận lúc ${inv.paidAt} · ${inv.via}</p>` : `<div style="text-align:center;margin-top:8px"><div style="width:220px;margin:0 auto" class="qr">${NCU.qrSvg(NCU.vietqrPayload({ bin: NC.bank.bin, account: NC.bank.account, amount: inv.total, info: inv.memo }))}</div>
+      <p style="font-size:13px;margin:6px 0">Mở app ngân hàng → Quét QR<br><span class="muted">${NC.bank.bankName} · ${NC.bank.account}<br>Nội dung: <b class="num">${inv.memo}</b></span></p>
+      <button class="btn wide" id="bSimPay">Giả lập: đã chuyển khoản xong</button></div>`}`;
+  $('#bHist').innerHTML = ['10/2026', '09/2026', '08/2026'].map((p, k) => `<div class="item" style="font-size:14px"><span>Tháng ${p}</span><span class="num">${NCU.money(inv.total - k * 15929)}</span></div>`).join('');
+  const sp = $('#bSimPay'); if (sp) sp.onclick = () => { sp.disabled = true; sp.textContent = 'Đang chờ ngân hàng báo…'; setTimeout(() => { inv.status = 'paid'; inv.via = 'Chuyển khoản (tự khớp)'; inv.paidAt = new Date().toLocaleString('vi-VN'); toast('✓ Đã nhận ' + NCU.money(inv.total) + '. Cảm ơn bạn!'); renderBill(); }, 1400); };
+}
+
+$('#bGuest').onclick = () => {
+  const n = $('#gName').value.trim() || document.querySelector('#gKind .on').textContent;
+  const code = Math.random().toString(36).slice(2, 7).toUpperCase();
+  $('#gForm').hidden = true; $('#gOut').hidden = false;
+  $('#gOut').innerHTML = `<b style="font-size:16px">${n}</b><p class="muted" style="margin:4px 0 10px">Đến căn ${cur} · ${document.querySelector('#gTime .on').textContent}</p><div class="qr" style="width:200px;margin:0 auto">${NCU.qrSvg('NC-VISIT:' + code)}</div><div class="num" style="font-size:28px;font-weight:600;letter-spacing:.15em;margin:8px 0">${code}</div><p class="muted" style="font-size:13px">Gửi mã này cho khách. Bảo vệ quét QR hoặc nhập mã để cho vào, bạn sẽ nhận thông báo khi khách đến.</p><button class="btn primary wide" id="gShare">Gửi qua Zalo</button><button class="btn wide" style="margin-top:8px" data-go="home">Xong</button>`;
+  $('#gShare').onclick = () => toast('Bản mẫu: mở Zalo để gửi mã cho khách');
+  $('#gName').value = '';
+};
+
+function renderData() {
+  $('#dInfo').innerHTML = `<h3>Thông tin đang lưu</h3><div style="font-size:14px;line-height:1.8">Họ tên: <b>${me.name}</b><br>Điện thoại: <b>0908 123 456</b><br>CCCD: <b class="num">${NCU.maskCccd(me.cccd)}</b><br>Ngày sinh: <b>${(me.dob || '').split('-').reverse().join('/')}</b><br>Căn: <b>${myUnits.join(', ')}</b></div>`;
+  $('#dConsent').innerHTML = `${consented ? `Đã đồng ý lúc ${consented}` : 'Chưa đồng ý'}<br><label style="display:flex;gap:8px;margin-top:8px"><input type="checkbox" id="dZalo" ${zaloOptIn ? 'checked' : ''}> Nhận tin qua Zalo</label>`;
+  $('#dZalo').onchange = (e) => { zaloOptIn = e.target.checked; toast(zaloOptIn ? 'Đã bật nhận tin qua Zalo' : 'Đã tắt nhận tin qua Zalo'); };
+  $('#bDelete').textContent = delRequested ? 'Đã gửi yêu cầu xóa — BQL xử lý trong 72 giờ' : 'Yêu cầu xóa dữ liệu';
+  $('#bDelete').disabled = delRequested;
+}
+$('#bExport').onclick = () => toast('Bản mẫu: tải file JSON/PDF chứa toàn bộ dữ liệu của bạn');
+$('#bDelete').onclick = () => { if (!confirm('Gửi yêu cầu xóa dữ liệu? Khi còn ở căn hộ, BQL chỉ xóa được dữ liệu không bắt buộc. Hóa đơn được giữ dạng ẩn danh theo luật kế toán.')) return; delRequested = true; renderData(); toast('Đã gửi yêu cầu xóa'); };
 
 $('#bUnit').onclick = () => {
   $('#sheet').innerHTML = `<b style="font-size:16px">Chọn căn hộ</b>` + myUnits.map((c) => `<button class="opt" data-u="${c}"><span>${c}<small>${NC.unit(c).type} · ${NC.unit(c).area} m² · ${c === 'A-12.05' ? 'Chủ hộ' : 'Chủ sở hữu, đang cho thuê'}</small></span>${c === cur ? '✓' : ''}</button>`).join('');

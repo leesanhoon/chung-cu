@@ -13,7 +13,7 @@ const audit = [
   { at: '02/12 16:40', who: 'Lê Văn Tùng (lễ tân)', what: 'Khóa thẻ TH10042 (báo mất)' },
 ];
 
-const titles = { overview: 'Tổng quan', units: 'Căn hộ', residents: 'Cư dân', vehicles: 'Xe & thẻ', requests: 'Yêu cầu chờ duyệt', import: 'Nhập từ Excel', audit: 'Nhật ký thay đổi' };
+const titles = { leases: 'Hợp đồng thuê', visitors: 'Khách ra vào', invoices: 'Thu phí', reconcile: 'Đối soát ngân hàng', fees: 'Biểu phí', privacy: 'Dữ liệu cá nhân', overview: 'Tổng quan', units: 'Căn hộ', residents: 'Cư dân', vehicles: 'Xe & thẻ', requests: 'Yêu cầu chờ duyệt', import: 'Nhập từ Excel', audit: 'Nhật ký thay đổi' };
 
 function route() {
   const v = (location.hash.slice(1) || 'units').split('/')[0];
@@ -21,7 +21,9 @@ function route() {
   $('#title').textContent = titles[v] || '';
   $('#actions').innerHTML = '';
   closeDrawer();
-  ({ overview, units: unitsView, residents: residentsView, vehicles: vehiclesView, requests, import: importView, audit: auditView }[v] || unitsView)();
+  const views = Object.assign({ overview, units: unitsView, residents: residentsView, vehicles: vehiclesView, requests, import: importView, audit: auditView }, window.EXT_VIEWS || {});
+  if (window.canSee && !window.canSee(v)) { location.hash = window.homeFor(); return; }
+  (views[v] || unitsView)();
 }
 window.addEventListener('hashchange', route);
 
@@ -114,6 +116,7 @@ function openUnit(code) {
       </div>
       <div class="sec"><h3>Xe (${veh.length})</h3>${veh.length ? veh.map((v) => `<div class="line-item"><span>${v.kind} · <span class="num">${v.plate}</span></span><span class="muted">${v.color}</span></div>`).join('') : '<p class="muted">Chưa đăng ký xe.</p>'}</div>
       <div class="sec"><h3>Thẻ ra vào (${crd.length})</h3>${crd.length ? crd.map((c) => `<div class="line-item"><span class="num">${c.no} · ${esc(NC.byId(c.resident).name)}</span><span class="chip ${c.state === 'Khóa' ? 'warn' : 'owner'}">${c.state}</span></div>`).join('') : '<p class="muted">Chưa cấp thẻ.</p>'}</div>
+      <div id="extSecs"></div>
       <div class="sec"><h3>Lịch sử ở</h3><div class="timeline">
         ${people.length ? `<div class="now"><b>${esc(people[0].name)}</b> · ${people[0].role}<br><span class="muted">${fmtDate(people[0].since)} → nay</span></div>` : ''}
         ${hist.slice().reverse().map((h) => `<div><b>${esc(h.name)}</b> · ${h.role}<br><span class="muted">${fmtDate(h.from)} → ${fmtDate(h.to)}</span></div>`).join('') || (people.length ? '' : '<span class="muted">Chưa có ai ở.</span>')}
@@ -121,6 +124,7 @@ function openUnit(code) {
     </div>
     <div class="ft"><button class="btn">Sửa thông tin căn</button><button class="btn">Xuất hồ sơ căn</button></div>`;
   $('#drawer').classList.add('open'); $('#scrim').classList.add('on');
+  if (window.onUnitOpen) window.onUnitOpen(code);
   $('#xClose').onclick = closeDrawer;
   $('#bMoveIn').onclick = () => openMoveIn(code);
   document.querySelectorAll('[data-out]').forEach((b) => b.onclick = () => moveOut(code, +b.dataset.out));
@@ -146,6 +150,7 @@ function openMoveIn(code) {
   d.innerHTML = `<form method="dialog">
     <div class="hd"><h2>Chuyển vào căn ${code}</h2><p>${hasHead ? 'Thêm người vào hộ đang ở.' : 'Căn đang trống — người đầu tiên sẽ là chủ hộ hoặc người thuê chính.'}</p></div>
     <div class="bd">
+      <button type="button" class="btn" id="bScan" style="justify-content:center;border-style:dashed;height:44px">📷 Quét QR trên CCCD để tự điền</button>
       <div class="two"><label class="field">Họ và tên<input class="input" name="name" required placeholder="Nguyễn Văn A"></label>
       <label class="field">Số điện thoại<input class="input" name="phone" inputmode="tel" placeholder="09xx xxx xxx"></label></div>
       <div class="two"><label class="field">Vai trò<select class="input" name="role">${hasHead ? '<option>Thành viên</option>' : '<option>Chủ hộ</option><option>Người thuê</option>'}</select></label>
@@ -155,10 +160,11 @@ function openMoveIn(code) {
     </div>
     <div class="ft"><button class="btn" value="cancel" formnovalidate>Hủy</button><button class="btn primary" value="ok">Lưu</button></div></form>`;
   d.showModal();
+  $('#bScan').onclick = () => window.openScan((p) => { const fm = d.querySelector('form'); fm.name.value = p.name; fm.cccd.value = p.cccd; fm.dob.value = p.dob; toast('Đã điền từ CCCD: ' + p.name); });
   d.onclose = () => {
     if (d.returnValue !== 'ok') return;
     const f = new FormData(d.querySelector('form'));
-    const r = { id: NC.residents.length + 1000, name: f.get('name'), phone: (f.get('phone') || '').replace(/\s/g, ''), role: f.get('role'), relation: f.get('rel') || '', unit: code, since: f.get('since') || new Date().toISOString().slice(0, 10), app: false };
+    const r = { id: NC.residents.length + 1000, name: f.get('name'), phone: (f.get('phone') || '').replace(/\s/g, ''), role: f.get('role'), relation: f.get('rel') || '', unit: code, since: f.get('since') || new Date().toISOString().slice(0, 10), app: false, cccd: f.get('cccd'), dob: f.get('dob') };
     NC.residents.push(r); u.members.push(r.id);
     if (u.status === 'empty') u.status = r.role === 'Chủ hộ' ? 'owner' : 'rent';
     audit.unshift({ at: 'vừa xong', who: 'Phạm Thu Hà', what: `Chuyển vào: ${r.name} (${r.role}) căn ${code}` });
@@ -295,4 +301,3 @@ function auditView() {
   $('#view').innerHTML = `<div class="panel"><table class="grid"><thead><tr><th style="width:140px">Lúc</th><th style="width:220px">Người thực hiện</th><th>Thay đổi</th></tr></thead><tbody>${audit.map((a) => `<tr><td class="num">${a.at}</td><td>${esc(a.who)}</td><td>${esc(a.what)}</td></tr>`).join('')}</tbody></table></div>`;
 }
 
-route();
